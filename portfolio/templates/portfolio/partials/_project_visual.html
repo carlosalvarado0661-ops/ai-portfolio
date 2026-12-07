@@ -1,0 +1,36 @@
+{% comment %}
+  The project's screenshot, or a line illustration chosen by project.placeholder_icon.
+  Used inside .project-visual (cards) and .case-hero-visual (detail header).
+{% endcomment %}
+{% if project.cover_image %}
+  <img src="{{ project.cover_image.url }}" alt="{{ project.cover_image_alt|default:project.title }}"{% if lazy %} loading="lazy"{% endif %} decoding="async">
+{% else %}
+  <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {% if project.placeholder_icon == "chat" %}
+      <path d="M56 24h48a9 9 0 0 1 9 9v26a9 9 0 0 1-9 9H80l-13 11V68H56a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9z"/>
+      <path d="M62 39h36M62 50h24"/>
+    {% elif project.placeholder_icon == "workflow" %}
+      <rect x="18" y="42" width="24" height="16" rx="3"/>
+      <rect x="60" y="42" width="24" height="16" rx="3"/>
+      <rect x="110" y="22" width="30" height="16" rx="3"/>
+      <rect x="110" y="62" width="30" height="16" rx="3"/>
+      <path d="M42 50h18M84 50h10v-20h16M94 50v20h16"/>
+    {% elif project.placeholder_icon == "media" %}
+      <rect x="48" y="20" width="64" height="60" rx="4"/>
+      <path d="M48 72l20-22 14 14 10-9 20 17"/>
+      <circle cx="97" cy="36" r="5.5" fill="#FFB81C" stroke="none"/>
+    {% elif project.placeholder_icon == "chart" %}
+      <path d="M44 80h72"/>
+      <rect x="52" y="54" width="10" height="26" fill="currentColor" fill-opacity=".72" stroke="none"/>
+      <rect x="68" y="40" width="10" height="40" fill="currentColor" fill-opacity=".72" stroke="none"/>
+      <rect x="84" y="48" width="10" height="32" fill="currentColor" fill-opacity=".72" stroke="none"/>
+      <rect x="100" y="28" width="10" height="52" fill="currentColor" fill-opacity=".72" stroke="none"/>
+    {% else %}
+      <rect x="38" y="20" width="84" height="60" rx="4"/>
+      <path d="M38 31h84"/>
+      <rect x="46" y="39" width="30" height="33" rx="2"/>
+      <rect x="82" y="39" width="32" height="14" rx="2"/>
+      <rect x="82" y="58" width="32" height="14" rx="2"/>
+    {% endif %}
+  </svg>
+{% endif %}

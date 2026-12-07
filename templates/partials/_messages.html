@@ -1,0 +1,10 @@
+{% if messages %}
+  <div class="wrap pt-3" role="status" aria-live="polite">
+    {% for message in messages %}
+      <div class="alert flash{% if message.tags == 'error' %} flash-error{% endif %} d-flex align-items-start gap-2 mb-2">
+        <i class="bi {% if message.tags == 'error' %}bi-exclamation-circle{% else %}bi-check-circle{% endif %} mt-1" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

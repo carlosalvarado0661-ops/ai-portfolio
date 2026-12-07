@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block seo %}{% include "partials/_seo.html" with title="Résumé" %}{% endblock seo %}
+
+{% block content %}
+<header class="page-header wrap">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <span class="eyebrow">Résumé</span>
+      <h1 class="page-title">{{ profile.full_name }}</h1>
+      <p class="page-intro">{{ profile.headline }} · {{ profile.university }}{% if profile.class_label %} · {{ profile.class_label }}{% endif %}</p>
+    </div>
+    {% if profile.resume_pdf %}
+      <a class="btn btn-brand" href="{{ profile.resume_pdf.url }}" download>Download résumé (PDF) <i class="bi bi-download" aria-hidden="true"></i></a>
+    {% endif %}
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="resume-layout">
+    <div>
+      <section class="resume-block" aria-labelledby="education-title">
+        <h2 id="education-title">Education</h2>
+        {% if education %}
+          {% include "portfolio/partials/_timeline.html" with entries=education %}
+        {% else %}
+          <p class="empty-note">Education details coming soon.</p>
+        {% endif %}
+      </section>
+
+      <section class="resume-block" aria-labelledby="experience-title">
+        <h2 id="experience-title">Professional experience</h2>
+        {% if work %}
+          {% include "portfolio/partials/_timeline.html" with entries=work %}
+        {% else %}
+          <p class="empty-note">Professional experience details coming soon.</p>
+        {% endif %}
+      </section>
+
+      <section class="resume-block" aria-labelledby="projects-title">
+        <h2 id="projects-title">Selected projects</h2>
+        {% for project in selected_projects %}
+          <div class="project-line">
+            <a href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+            <p>{{ project.summary }}</p>
+          </div>
+        {% empty %}
+          <p class="empty-note">Projects coming soon.</p>
+        {% endfor %}
+      </section>
+    </div>
+
+    <div>
+      <section class="resume-block" aria-labelledby="skills-title">
+        <h2 id="skills-title">Technical skills</h2>
+        {% for category in skill_categories %}
+          {% if category.skills.all %}
+            <div class="resume-skill-group">
+              <h3>{{ category.name }}</h3>
+              <p>{% for skill in category.skills.all %}{{ skill.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+            </div>
+          {% endif %}
+        {% empty %}
+          <p class="empty-note">Skills coming soon.</p>
+        {% endfor %}
+      </section>
+
+      {% if certifications %}
+        <section class="resume-block" aria-labelledby="certifications-title">
+          <h2 id="certifications-title">Certifications</h2>
+          {% include "portfolio/partials/_timeline.html" with entries=certifications %}
+        </section>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if profile.resume_pdf %}
+    <section class="section-tight mt-4" aria-labelledby="pdf-title">
+      <h2 id="pdf-title" class="section-title mb-3">Résumé PDF</h2>
+      {# Desktop and tablet: embedded preview. Phones rarely display embedded PDFs well, so they get buttons instead. #}
+      <iframe class="pdf-frame d-none d-md-block" src="{{ profile.resume_pdf.url }}#view=FitH" title="Résumé of {{ profile.full_name }} (PDF)" loading="lazy"></iframe>
+      <div class="pdf-mobile d-md-none">
+        <p class="mb-3">Open the PDF in your phone's viewer or save a copy.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-brand" href="{{ profile.resume_pdf.url }}" target="_blank" rel="noopener">Open PDF <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+          <a class="btn btn-outline-brand" href="{{ profile.resume_pdf.url }}" download>Download <i class="bi bi-download" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock content %}

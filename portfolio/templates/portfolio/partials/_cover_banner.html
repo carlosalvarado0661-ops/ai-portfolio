@@ -1,0 +1,41 @@
+{% comment %}
+  LinkedIn-style cover banner. Default: Baylor green with a light SVG pattern
+  (orbit arcs, a faint grid, and a rising data line ending in a gold node).
+  An uploaded Profile cover image replaces the pattern.
+{% endcomment %}
+<div class="cover{% if profile.cover_image %} cover-has-image{% endif %}">
+  {% if profile.cover_image %}
+    <img class="cover-image" src="{{ profile.cover_image.url }}" alt="">
+  {% else %}
+    <svg class="cover-pattern" viewBox="0 0 1200 250" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#fff">
+        <g stroke-opacity=".045">
+          <path d="M640 0v250M740 0v250M840 0v250M940 0v250M1040 0v250M1140 0v250"/>
+          <path d="M600 62h600M600 125h600M600 188h600"/>
+        </g>
+        <g stroke-opacity=".11">
+          <circle cx="1080" cy="290" r="110"/>
+          <circle cx="1080" cy="290" r="175"/>
+          <circle cx="1080" cy="290" r="240"/>
+          <circle cx="1080" cy="290" r="305"/>
+        </g>
+      </g>
+      <g class="cover-data">
+        <path d="M700 190L790 150L870 168L960 104L1050 82" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
+        <g fill="#fff" fill-opacity=".4">
+          <circle cx="700" cy="190" r="3.5"/>
+          <circle cx="790" cy="150" r="3.5"/>
+          <circle cx="870" cy="168" r="3.5"/>
+          <circle cx="960" cy="104" r="3.5"/>
+        </g>
+        <circle cx="1050" cy="82" r="5" fill="#FFB81C"/>
+      </g>
+    </svg>
+  {% endif %}
+  <div class="cover-content">
+    <span class="gold-rule" aria-hidden="true"></span>
+    <p class="cover-title">{{ profile.banner_title }}</p>
+    <p class="cover-subtitle">{{ profile.banner_subtitle }}</p>
+  </div>
+  {% if profile.banner_note %}<p class="cover-note">{{ profile.banner_note }}</p>{% endif %}
+</div>

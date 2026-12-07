@@ -1,0 +1,16 @@
+<article class="project-card">
+  <div class="project-visual">{% include "portfolio/partials/_project_visual.html" with lazy=True %}</div>
+  <div class="project-card-body">
+    <p class="eyebrow">
+      {{ project.display_label }}{% if not project.is_published %} <span class="badge-draft">Draft</span>{% endif %}
+    </p>
+    <h3 class="project-card-title">
+      <a class="stretched-link" href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+    </h3>
+    <p class="project-card-summary">{{ project.summary }}</p>
+    <div class="project-card-footer">
+      <span class="project-card-tags">{{ project.tag_list|join:" · " }}</span>
+      <span class="project-card-cta" aria-hidden="true">Case study <i class="bi bi-arrow-right"></i></span>
+    </div>
+  </div>
+</article>

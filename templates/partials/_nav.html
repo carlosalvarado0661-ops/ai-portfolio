@@ -1,0 +1,36 @@
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg site-nav" aria-label="Main navigation">
+    <div class="wrap d-flex flex-wrap align-items-center">
+      <a class="brand" href="{% url 'portfolio:home' %}" aria-label="{{ profile.full_name }}, home">{{ profile.initials|default:"CA" }}<span class="brand-dot">.</span></a>
+
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav-links"
+              aria-controls="site-nav-links" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="site-nav-links">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          {% for item in nav_items %}
+            <li class="nav-item">
+              <a class="nav-link{% if item.active %} active{% endif %}" href="{% url item.url_name %}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+            </li>
+          {% endfor %}
+          {% if user.is_staff %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="nav-link btn-link" type="submit">Log out</button>
+              </form>
+            </li>
+          {% endif %}
+          <li class="nav-item ms-lg-3">
+            <a class="btn btn-brand nav-cta" href="{% url 'portfolio:contact' %}"{% if contact_active %} aria-current="page"{% endif %}>
+              Contact <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

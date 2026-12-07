@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+{# --- Profile header: cover banner, overlapping photo, name and actions --- #}
+<section class="profile-hero wrap" aria-labelledby="profile-name">
+  {% include "portfolio/partials/_cover_banner.html" %}
+
+  <div class="profile-head">
+    {% if profile.headshot %}
+      <img class="avatar" src="{{ profile.headshot.url }}" alt="Portrait of {{ profile.full_name }}" width="152" height="152">
+    {% else %}
+      <img class="avatar" src="{% static 'portfolio/img/avatar-placeholder.svg' %}" alt="" width="152" height="152">
+    {% endif %}
+
+    <div class="profile-actions">
+      {% if profile.resume_pdf %}
+        <a class="btn btn-outline-brand" href="{{ profile.resume_pdf.url }}" download>Download résumé <i class="bi bi-download" aria-hidden="true"></i></a>
+      {% else %}
+        <a class="btn btn-outline-brand" href="{% url 'portfolio:resume' %}">Résumé <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      {% endif %}
+      <a class="btn btn-brand" href="{% url 'portfolio:contact' %}">Contact me</a>
+    </div>
+
+    <div class="profile-info">
+      <h1 id="profile-name" class="profile-name">{{ profile.full_name }}</h1>
+      <p class="profile-headline">{{ profile.headline }}</p>
+      <p class="profile-meta">
+        <span>{{ profile.university }}</span>
+        {% if profile.location %}<span class="sep" aria-hidden="true">|</span><span>{{ profile.location }}</span>{% endif %}
+        {% if profile.class_label %}<span class="sep" aria-hidden="true">|</span><span>{{ profile.class_label }}</span>{% endif %}
+      </p>
+      <p class="profile-tagline">{{ profile.tagline }}</p>
+      {% include "portfolio/partials/_social_links.html" %}
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><hr class="divider mt-4"></div>
+
+{# --- Featured projects --- #}
+<section class="section-tight wrap" aria-labelledby="featured-title">
+  <div class="section-head">
+    <h2 id="featured-title" class="section-title">Featured AI projects</h2>
+    <a class="link-arrow" href="{% url 'portfolio:project_list' %}">View all projects <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </div>
+  <div class="project-grid">
+    {% for project in featured_projects %}
+      {% include "portfolio/partials/_project_card.html" %}
+    {% empty %}
+      <p class="empty-note">Projects are being added.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{# --- Areas of expertise --- #}
+{% if skill_categories %}
+<section class="section section-alt" aria-labelledby="expertise-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Areas of expertise</span>
+        <h2 id="expertise-title" class="section-title">Where business and technology meet.</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'portfolio:skills' %}">All skills <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="card-grid">
+      {% for category in skill_categories %}
+        <div class="panel">
+          <span class="icon-badge"><i class="bi bi-{{ category.icon }}" aria-hidden="true"></i></span>
+          <h3>{{ category.name }}</h3>
+          {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+          <ul class="mini-list">
+            {% for skill in category.skills.all|slice:":4" %}<li>{{ skill.name }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# --- About preview + experience preview --- #}
+<section class="section wrap" aria-labelledby="about-title">
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-6">
+      <span class="eyebrow">About me</span>
+      <h2 id="about-title" class="section-title mb-3">{{ profile.headline }} at {{ profile.university }}.</h2>
+      {% include "portfolio/partials/_rich_text.html" with text=profile.short_bio %}
+      <a class="link-arrow mt-3" href="{% url 'portfolio:about' %}">More about me <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="col-lg-6">
+      <span class="eyebrow">Education &amp; experience</span>
+      <h2 class="section-title mb-4">Background</h2>
+      {% if experience_preview %}
+        {% include "portfolio/partials/_timeline.html" with entries=experience_preview compact=True %}
+      {% else %}
+        <p class="empty-note">Experience details are being added.</p>
+      {% endif %}
+      <a class="link-arrow mt-4" href="{% url 'portfolio:resume' %}">View résumé <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</section>
+
+{# --- Contact call to action --- #}
+<section class="wrap" aria-labelledby="cta-title">
+  <div class="cta-panel">
+    <div>
+      <span class="gold-rule" aria-hidden="true"></span>
+      <h2 id="cta-title">Let's build something useful.</h2>
+      <p>Have a question about one of these projects, or an opportunity to discuss? I'd be glad to hear from you.</p>
+    </div>
+    <a class="btn btn-on-dark" href="{% url 'portfolio:contact' %}">Get in touch <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </div>
+</section>
+{% endblock content %}

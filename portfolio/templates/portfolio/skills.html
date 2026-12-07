@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block seo %}{% include "partials/_seo.html" with title="Skills" description="Skills in artificial intelligence, software development, data analytics, and finance, each linked to the portfolio projects that use it." %}{% endblock seo %}
+
+{% block content %}
+<header class="page-header wrap">
+  <span class="eyebrow">Skills</span>
+  <h1 class="page-title">Skills &amp; tools.</h1>
+  <p class="page-intro">Grouped by discipline. Where a skill appears in a portfolio project, the project is linked so you can see it in practice.</p>
+</header>
+
+<div class="wrap">
+  {% if skill_categories %}
+    <div class="skill-groups">
+      {% for category in skill_categories %}
+        <section class="panel" aria-labelledby="skills-{{ category.slug }}">
+          <span class="icon-badge"><i class="bi bi-{{ category.icon }}" aria-hidden="true"></i></span>
+          <h2 id="skills-{{ category.slug }}" class="subsection-title mb-2">{{ category.name }}</h2>
+          {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+          <ul class="skill-list">
+            {% for skill in category.skills.all %}
+              <li class="skill-item">
+                <span class="skill-name">{{ skill.name }}</span>
+                {% if skill.projects.all %}
+                  <span class="skill-projects">
+                    {% for project in skill.projects.all %}
+                      <a class="tag" href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+                    {% endfor %}
+                  </span>
+                {% endif %}
+              </li>
+            {% empty %}
+              <li class="skill-item"><span class="empty-note">Skills coming soon.</span></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-note">Skills are being added.</p>
+  {% endif %}
+</div>
+{% endblock content %}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+djangovenv/
+.venv/
+venv/
+
+# Local data: database, uploads and collected static files
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+media/
+staticfiles/
+
+# Secrets and local tooling
+.env
+.env.*
+.vscode/
+.claude/
+.DS_Store

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block seo %}{% include "partials/_seo.html" with title=project.title description=project.summary image=project.cover_url %}{% endblock seo %}
+
+{% block content %}
+<article>
+  {# --- Header --- #}
+  <header class="page-header wrap">
+    {% if user.is_staff %}
+      {% if not project.is_published or project.needs_review %}
+        <div class="staff-note" role="note">
+          <span>
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            Only you can see this note.
+            {% if not project.is_published %}This project is a <strong>draft</strong> and hidden from visitors.{% endif %}
+            {% if project.needs_review %}It still contains placeholder text.{% endif %}
+          </span>
+          <a href="{% url 'admin:portfolio_project_change' project.pk %}">Edit in admin</a>
+        </div>
+      {% else %}
+        <div class="text-end mb-2"><a class="link-arrow" href="{% url 'admin:portfolio_project_change' project.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit in admin</a></div>
+      {% endif %}
+    {% endif %}
+
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'portfolio:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'portfolio:project_list' %}">Projects</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ project.title }}</li>
+      </ol>
+    </nav>
+
+    <span class="eyebrow">{{ project.display_label }} · {{ project.get_project_type_display }}</span>
+    <h1 class="page-title">{{ project.title }}</h1>
+    <p class="case-summary">{{ project.summary }}</p>
+
+    {% if project.tag_list %}
+      <ul class="tag-list" aria-label="Technologies">
+        {% for tag in project.tag_list %}<li><span class="tag">{{ tag }}</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if project.github_url or project.demo_url %}
+      <div class="case-actions">
+        {% if project.github_url %}
+          <a class="btn btn-brand" href="{{ project.github_url }}" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> View on GitHub</a>
+        {% endif %}
+        {% if project.demo_url %}
+          <a class="btn btn-outline-brand" href="{{ project.demo_url }}" target="_blank" rel="noopener">Live demo <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="case-hero-visual{% if not project.cover_image %} no-image{% endif %}">{% include "portfolio/partials/_project_visual.html" %}</div>
+  </header>
+
+  {# --- Case study body + sidebar --- #}
+  <div class="wrap case-layout">
+    <div>
+      {% if project.description %}
+        <div class="case-overview">{% include "portfolio/partials/_rich_text.html" with text=project.description %}</div>
+      {% endif %}
+
+      {% for section in sections %}
+        <section class="case-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
+          <span class="case-section-number">{{ forloop.counter|stringformat:"02d" }}</span>
+          <h2 id="{{ section.id }}-title">{{ section.title }}</h2>
+
+          {% if section.kind == "text" %}
+            {% include "portfolio/partials/_rich_text.html" with text=section.text %}
+
+          {% elif section.kind == "tools" %}
+            {% if section.items %}
+              <ul class="tool-list">
+                {% for name, detail in section.items %}
+                  {% if name|placeholder %}
+                    <li class="is-placeholder">{{ name }}</li>
+                  {% else %}
+                    <li><strong>{{ name }}</strong>{% if detail %}<span>{{ detail }}</span>{% endif %}</li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="empty-note">Details coming soon.</p>
+            {% endif %}
+
+          {% elif section.kind == "list" %}
+            {% if section.items %}
+              <ul class="check-list">
+                {% for item in section.items %}<li{% if item|placeholder %} class="is-placeholder"{% endif %}>{{ item }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="empty-note">Details coming soon.</p>
+            {% endif %}
+
+          {% elif section.kind == "visuals" %}
+            {% if images %}
+              <div class="gallery">
+                {% for image in images %}
+                  <figure>
+                    <a href="{{ image.image.url }}" target="_blank" rel="noopener" aria-label="Open full-size image: {{ image.alt }}">
+                      <img src="{{ image.image.url }}" alt="{{ image.alt }}" loading="lazy" decoding="async">
+                    </a>
+                    {% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}
+                  </figure>
+                {% endfor %}
+              </div>
+            {% elif project.cover_image %}
+              <p class="empty-note">The main screenshot is shown at the top of this page. More visuals coming soon.</p>
+            {% else %}
+              <p class="empty-note">Screenshots coming soon.</p>
+            {% endif %}
+
+          {% elif section.kind == "links" %}
+            {% if project.github_url or project.demo_url %}
+              <div class="d-flex flex-wrap gap-3">
+                {% if project.github_url %}
+                  <a class="btn btn-brand" href="{{ project.github_url }}" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> GitHub repository</a>
+                {% endif %}
+                {% if project.demo_url %}
+                  <a class="btn btn-outline-brand" href="{{ project.demo_url }}" target="_blank" rel="noopener">Live demo <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                {% endif %}
+              </div>
+            {% else %}
+              <p class="empty-note">No public repository or live demo is available for this project yet.</p>
+            {% endif %}
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+
+    <aside aria-label="Project facts">
+      <div class="aside-card">
+        <h2>Project facts</h2>
+        <dl>
+          <dt>Category</dt>
+          <dd>{{ project.get_category_display }}</dd>
+          <dt>Type</dt>
+          <dd>{{ project.get_project_type_display }}</dd>
+          {% if project.tag_list %}
+            <dt>Technologies</dt>
+            <dd>{{ project.tag_list|join:", " }}</dd>
+          {% endif %}
+          {% if skills %}
+            <dt>Skills shown</dt>
+            <dd>{% for skill in skills %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+          {% endif %}
+        </dl>
+        <div class="aside-toc">
+          <h2>On this page</h2>
+          <ol class="toc">
+            {% for section in sections %}<li><a href="#{{ section.id }}">{{ section.title }}</a></li>{% endfor %}
+          </ol>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  {# --- Previous / next --- #}
+  {% if previous_project or next_project %}
+    <nav class="wrap mt-5" aria-label="More projects">
+      <div class="pager">
+        {% if previous_project %}
+          <a href="{{ previous_project.get_absolute_url }}" rel="prev">
+            <span class="pager-label"><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous project</span>
+            <span class="pager-title">{{ previous_project.title }}</span>
+          </a>
+        {% endif %}
+        {% if next_project %}
+          <a class="pager-next" href="{{ next_project.get_absolute_url }}" rel="next">
+            <span class="pager-label">Next project <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            <span class="pager-title">{{ next_project.title }}</span>
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</article>
+{% endblock content %}

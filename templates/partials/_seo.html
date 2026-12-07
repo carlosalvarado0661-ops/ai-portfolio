@@ -1,0 +1,17 @@
+{% comment %}
+  Page title, description and social-sharing tags. Pages pass:
+    title        page name, e.g. "Projects" (empty on the home page)
+    description  one-sentence summary (defaults to the profile's meta description)
+    image        optional image URL for link previews
+{% endcomment %}
+<title>{% if title %}{{ title }} · {{ profile.full_name }}{% else %}{{ profile.full_name }} · {{ profile.headline }}{% endif %}</title>
+<meta name="description" content="{{ description|default:profile.meta_description }}">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ profile.full_name }}">
+<meta property="og:title" content="{% if title %}{{ title }} · {{ profile.full_name }}{% else %}{{ profile.full_name }} · {{ profile.headline }}{% endif %}">
+<meta property="og:description" content="{{ description|default:profile.meta_description }}">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+{% if image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ image }}">
+<meta name="twitter:card" content="summary_large_image">{% elif profile.headshot %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ profile.headshot.url }}">
+<meta name="twitter:card" content="summary">{% else %}<meta name="twitter:card" content="summary">{% endif %}

@@ -1,0 +1,21 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="{% url 'portfolio:home' %}">{{ profile.initials|default:"CA" }}<span class="brand-dot">.</span></a>
+        <p class="footer-tagline">{{ profile.full_name }} · {{ profile.headline }}, {{ profile.university }}.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <ul class="footer-nav">
+          {% for item in nav_items %}<li><a href="{% url item.url_name %}">{{ item.label }}</a></li>{% endfor %}
+          <li><a href="{% url 'portfolio:contact' %}">Contact</a></li>
+        </ul>
+      </nav>
+      {% include "portfolio/partials/_social_links.html" %}
+    </div>
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} {{ profile.full_name }}</span>
+      <span>Built with Django and Bootstrap</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block seo %}{% include "partials/_seo.html" with title="Page not found" %}{% endblock seo %}
+
+{% block content %}
+<section class="wrap error-page">
+  <p class="error-code" aria-hidden="true">404</p>
+  <h1 class="page-title">Page not found.</h1>
+  <p class="page-intro mb-4">The page you were looking for doesn't exist or may have moved.</p>
+  <div class="d-flex flex-wrap gap-3">
+    <a class="btn btn-brand" href="{% url 'portfolio:home' %}">Back to home</a>
+    <a class="btn btn-outline-brand" href="{% url 'portfolio:project_list' %}">Browse projects</a>
+  </div>
+</section>
+{% endblock content %}

@@ -1,0 +1,12 @@
+# Core
+Django==6.1.3
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6
+pillow==13.0.0              # ImageField uploads (screenshots, headshot)
+django-bootstrap5==26.4     # Bootstrap 5 CSS/JS tags and form rendering
+
+# Live site (Render): web server, static files, optional PostgreSQL driver
+gunicorn==27.0.1
+whitenoise==6.12.0
+psycopg[binary]==3.3.9

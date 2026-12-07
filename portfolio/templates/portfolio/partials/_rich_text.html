@@ -1,0 +1,6 @@
+{% load portfolio_tags %}{% comment %}A text field as paragraphs; seeded placeholder text is shown greyed out.{% endcomment %}
+{% if text %}
+  <div class="prose{% if text|placeholder %} is-placeholder{% endif %}">{{ text|linebreaks }}</div>
+{% else %}
+  <p class="empty-note">{{ empty|default:"Details coming soon." }}</p>
+{% endif %}

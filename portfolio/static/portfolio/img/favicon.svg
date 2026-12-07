@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#154734"/>
+  <text x="8" y="44" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="-1.5" fill="#ffffff">CA</text>
+  <circle cx="53" cy="41" r="4.2" fill="#FFB81C"/>
+</svg>

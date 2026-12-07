@@ -1,0 +1,17 @@
+{% load portfolio_tags %}
+<ol class="timeline">
+  {% for entry in entries %}
+    <li class="timeline-item">
+      <h3 class="timeline-org">{{ entry.organization }}</h3>
+      {% if entry.title %}<p class="timeline-title">{{ entry.title }}</p>{% endif %}
+      {% if entry.date_label or entry.location %}
+        <p class="timeline-meta">{{ entry.date_label }}{% if entry.date_label and entry.location %} · {% endif %}{{ entry.location }}</p>
+      {% endif %}
+      {% if entry.bullets and not compact %}
+        <ul class="timeline-bullets{% if entry.description|placeholder %} is-placeholder{% endif %}">
+          {% for bullet in entry.bullets %}<li>{{ bullet }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ol>

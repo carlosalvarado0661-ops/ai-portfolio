@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+
+{% block seo %}{% include "partials/_seo.html" with title="Contact" description="Get in touch with "|add:profile.full_name|add:"." %}{% endblock seo %}
+
+{% block content %}
+<div class="page-header wrap">
+  <div class="contact-layout">
+    <div>
+      <span class="eyebrow">Contact</span>
+      <h1 class="page-title">Let's connect.</h1>
+      <p class="page-intro">Whether you are a recruiter, a hiring manager, or someone with a business problem that technology could help solve, I'd be glad to hear from you.</p>
+
+      {% if profile.email or profile.linkedin_url or profile.github_url %}
+        <ul class="contact-methods">
+          {% if profile.email %}
+            <li>
+              <a href="mailto:{{ profile.email }}">
+                <span class="icon-badge"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                <span><small>Email</small>{{ profile.email }}</span>
+              </a>
+            </li>
+          {% endif %}
+          {% if profile.linkedin_url %}
+            <li>
+              <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">
+                <span class="icon-badge"><i class="bi bi-linkedin" aria-hidden="true"></i></span>
+                <span><small>LinkedIn</small>Connect on LinkedIn <span class="visually-hidden">(opens in a new tab)</span></span>
+              </a>
+            </li>
+          {% endif %}
+          {% if profile.github_url %}
+            <li>
+              <a href="{{ profile.github_url }}" target="_blank" rel="noopener">
+                <span class="icon-badge"><i class="bi bi-github" aria-hidden="true"></i></span>
+                <span><small>GitHub</small>See my code on GitHub <span class="visually-hidden">(opens in a new tab)</span></span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="form-card">
+      <h2 class="subsection-title">Send a message</h2>
+      <form method="post" action="{% url 'portfolio:contact' %}" novalidate>
+        {% csrf_token %}
+        {% bootstrap_form_errors form type="non_fields" %}
+        <div class="row">
+          <div class="col-sm-6">{% bootstrap_field form.name %}</div>
+          <div class="col-sm-6">{% bootstrap_field form.email %}</div>
+        </div>
+        {% bootstrap_field form.subject %}
+        {% bootstrap_field form.message %}
+        <div class="hp-field" aria-hidden="true">{% bootstrap_field form.website %}</div>
+        <button class="btn btn-brand" type="submit">Send message <i class="bi bi-send" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock content %}

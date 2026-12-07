@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block seo %}{% include "partials/_seo.html" with title="Projects" description="Case studies in artificial intelligence, automation, machine learning and web development by "|add:profile.full_name|add:"." %}{% endblock seo %}
+
+{% block content %}
+<header class="page-header wrap">
+  <span class="eyebrow">Portfolio</span>
+  <h1 class="page-title">Projects &amp; case studies.</h1>
+  <p class="page-intro">Exploring the intersection of artificial intelligence, business, and technology.</p>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Filter projects by category">
+    <ul class="filter-bar">
+      {% for value, label in filters %}
+        <li>
+          <a class="filter-pill{% if value == active_category %} is-active{% endif %}"
+             href="{% url 'portfolio:project_list' %}{% if value %}?category={{ value }}{% endif %}"
+             {% if value == active_category %}aria-current="true"{% endif %}>{{ label }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <section aria-labelledby="course-title">
+    <div class="group-title">
+      <h2 id="course-title" class="section-title">AI Course Projects</h2>
+      <span class="group-count">{{ course_projects|length }} project{{ course_projects|length|pluralize }}</span>
+    </div>
+    {% if course_projects %}
+      <div class="project-grid">
+        {% for project in course_projects %}{% include "portfolio/partials/_project_card.html" %}{% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-note">No course projects in this category.</p>
+    {% endif %}
+  </section>
+
+  <section class="mt-5 pt-3" aria-labelledby="other-title">
+    <div class="group-title">
+      <h2 id="other-title" class="section-title">Professional &amp; Independent Projects</h2>
+      {% if other_projects %}<span class="group-count">{{ other_projects|length }} project{{ other_projects|length|pluralize }}</span>{% endif %}
+    </div>
+    {% if other_projects %}
+      <div class="project-grid">
+        {% for project in other_projects %}{% include "portfolio/partials/_project_card.html" %}{% endfor %}
+      </div>
+    {% elif active_category %}
+      <p class="empty-note">No professional or independent projects in this category yet.</p>
+    {% else %}
+      <p class="empty-note">Case studies from professional work and independent builds are being prepared.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock content %}

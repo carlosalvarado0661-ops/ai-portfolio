@@ -1,0 +1,14 @@
+{% comment %}LinkedIn / GitHub / email icons. Each one appears only once its URL is set in the admin.{% endcomment %}
+{% if profile.linkedin_url or profile.github_url or profile.email %}
+  <ul class="social-links" aria-label="{{ profile.full_name }} online">
+    {% if profile.linkedin_url %}
+      <li><a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn profile (opens in a new tab)" title="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a></li>
+    {% endif %}
+    {% if profile.github_url %}
+      <li><a href="{{ profile.github_url }}" target="_blank" rel="noopener" aria-label="GitHub profile (opens in a new tab)" title="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a></li>
+    {% endif %}
+    {% if profile.email %}
+      <li><a href="mailto:{{ profile.email }}" aria-label="Email {{ profile.first_name }}" title="Email"><i class="bi bi-envelope" aria-hidden="true"></i></a></li>
+    {% endif %}
+  </ul>
+{% endif %}

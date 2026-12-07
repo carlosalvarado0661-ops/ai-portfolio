@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block seo %}{% include "partials/_seo.html" with title="Form expired" %}{% endblock seo %}
+
+{% block content %}
+<section class="wrap error-page">
+  <p class="error-code" aria-hidden="true">403</p>
+  <h1 class="page-title">This form has expired.</h1>
+  <p class="page-intro mb-4">For your security, forms are only valid for a while. Please go back, reload the page and try again. Cookies must be enabled.</p>
+  <a class="btn btn-brand" href="{% url 'portfolio:home' %}">Back to home</a>
+</section>
+{% endblock content %}
