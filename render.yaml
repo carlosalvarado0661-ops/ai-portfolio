@@ -1,0 +1,34 @@
+# Render Blueprint: on Render choose New > Blueprint and select this repository.
+#
+# One web service on the Starter plan with a 1 GB persistent disk mounted at
+# /var/data. The disk holds the SQLite database and every uploaded file
+# (screenshots, headshot, résumé), so they survive redeploys. Render generates
+# DJANGO_SECRET_KEY itself, so no secret is typed by hand or stored in git.
+# Check Render's current pricing before creating the service.
+services:
+  - type: web
+    name: carlos-alvarado-portfolio
+    runtime: python
+    plan: starter
+    region: ohio
+    branch: main
+    buildCommand: bash build.sh
+    startCommand: bash start.sh
+    healthCheckPath: /robots.txt
+    disk:
+      name: portfolio-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: 3.14.5
+      - key: DJANGO_SQLITE_PATH
+        value: /var/data/db.sqlite3
+      - key: DJANGO_MEDIA_ROOT
+        value: /var/data/media
+      - key: WEB_CONCURRENCY
+        value: "2"
