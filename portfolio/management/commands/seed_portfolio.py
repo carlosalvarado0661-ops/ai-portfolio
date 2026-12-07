@@ -8,6 +8,8 @@ Creates the portfolio's starting content. Safe to run any number of times
     left exactly as it is, even after its title or slug was changed (projects are
     matched on a hidden seed_key). They are required by the assignment, so a deleted
     one comes back on the next deploy: unpublish a project instead of deleting it.
+  * Four professional / independent projects are created as unpublished drafts
+    (visitors never see them) for Carlos to complete and publish.
   * The Profile is filled in only while all of its "about" texts are still blank.
   * Skills and timeline entries are created only while those tables are empty, so
     deleting a suggested skill does not bring it back.
@@ -28,6 +30,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         projects = self.seed_projects(seed_data.COURSE_PROJECTS)
+        projects += self.seed_projects(seed_data.DRAFT_PROJECTS, published=False)
         profile_fields = self.seed_profile()
         skills = self.seed_skills()
         experience = self.seed_experience()

@@ -42,7 +42,7 @@ portfolio/             the portfolio app
   context_processors.py  profile + navigation available to every template
   templates/portfolio/   one template per page, plus partials/ (cards, banner, timeline…)
   static/portfolio/      site.css, favicon, placeholder avatar
-  tests/               51 tests: models, pages, contact form, seed command, admin
+  tests/               53 tests: models, pages, contact form, seed command, admin
 accounts/              staff sign-in and sign-out (no public registration)
 templates/             base layout, nav, footer, SEO tags, error pages (404, 403, 500)
 ```

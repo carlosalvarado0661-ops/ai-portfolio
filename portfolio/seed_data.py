@@ -180,6 +180,82 @@ COURSE_PROJECTS = [
 ]
 
 
+# --- Professional and independent projects: unpublished drafts -------------------
+# Only what Carlos stated (name, organization, stack) or what the project's own
+# README says. They stay hidden from visitors until he completes and publishes them.
+
+DRAFT_PROJECTS = [
+    {
+        'slug': 'rfid-attendance-system',
+        'title': 'RFID Attendance System',
+        'summary': 'An RFID-based attendance system developed at Fundación Kinal.',
+        'category': 'automation',
+        'eyebrow': 'Fundación Kinal',
+        'project_type': 'professional',
+        'placeholder_icon': 'workflow',
+        'tech_tags': 'RFID',
+        'display_order': 110,
+        **_placeholders(),
+    },
+    {
+        'slug': 'ai-meeting-intelligence',
+        'title': 'AI Meeting Intelligence',
+        'summary': 'An AI meeting-intelligence application built with FastAPI, Ollama, and Docker at Fundación Kinal.',
+        'category': 'ai',
+        'eyebrow': 'Fundación Kinal',
+        'project_type': 'professional',
+        'placeholder_icon': 'chat',
+        'tech_tags': 'FastAPI, Ollama, Docker',
+        'display_order': 120,
+        **_placeholders(tools_used='FastAPI\nOllama\nDocker\n' + P_TOOLS),
+    },
+    {
+        'slug': 'library-management-system',
+        'title': 'Library Management System',
+        'summary': 'A library management system built as microservices with REST APIs at Fundación Kinal.',
+        'category': 'web-development',
+        'eyebrow': 'Fundación Kinal',
+        'project_type': 'professional',
+        'placeholder_icon': 'web',
+        'tech_tags': 'Microservices, REST APIs',
+        'display_order': 130,
+        **_placeholders(),
+    },
+    {
+        'slug': 'gigo-sports',
+        'title': 'GIGO Sports',
+        'summary': (
+            'A Django web app for running pickleball multiweek leagues and tournaments, with tools for '
+            'directors, players, and spectators.'
+        ),
+        'category': 'web-development',
+        'project_type': 'independent',
+        'placeholder_icon': 'web',
+        'tech_tags': 'Python, Django',
+        'display_order': 140,
+        **_placeholders(
+            business_problem=(
+                'A pickleball director wants to decide exactly how much play happens each week within the '
+                'courts and hours available. Players need to find an event, join quickly from their phones, '
+                'see where to play, and follow the standings.'
+            ),
+            tools_used=(
+                'Python and Django — models, views, forms, authentication and server-rendered templates\n'
+                'SQLite — local database\n'
+                'PostgreSQL — database for the Render deployment\n'
+                + P_TOOLS
+            ),
+            key_features=(
+                'Directors: a weekly planner and an organizer dashboard\n'
+                'Players: a phone-first Join flow and a "my next match" view\n'
+                'Spectators: live scores and standings\n'
+                'Supports both multiweek leagues and tournaments'
+            ),
+        ),
+    },
+]
+
+
 # --- Profile --------------------------------------------------------------------
 # Identity fields already have these values as model defaults; the rest start blank
 # and are filled only while every one of them is still blank (see seed_portfolio).

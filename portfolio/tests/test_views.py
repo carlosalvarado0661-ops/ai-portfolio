@@ -73,6 +73,15 @@ class PortfolioPageTests(TestCase):
         listing = self.client.get(reverse('portfolio:project_list'))
         self.assertNotIn('campus-skillswap', [p.slug for p in listing.context['course_projects']])
 
+    def test_draft_professional_projects_listed_for_staff_only(self):
+        visitor_view = self.client.get(reverse('portfolio:project_list'))
+        self.assertEqual(visitor_view.context['other_projects'], [])
+        self.assertContains(visitor_view, 'being prepared')
+        self.client.force_login(self.staff)
+        staff_view = self.client.get(reverse('portfolio:project_list'))
+        self.assertEqual(len(staff_view.context['other_projects']), 4)
+        self.assertContains(staff_view, 'badge-draft')
+
     def test_staff_can_preview_a_draft(self):
         Project.objects.filter(slug='campus-skillswap').update(is_published=False)
         self.client.force_login(self.staff)

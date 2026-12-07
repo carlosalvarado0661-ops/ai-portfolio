@@ -40,12 +40,22 @@ class SeedCommandTests(TestCase):
 
         seed()
 
-        self.assertEqual(Project.objects.count(), 6)  # no duplicate for the renamed slug
+        course = Project.objects.filter(project_type=Project.ProjectType.COURSE)
+        self.assertEqual(course.count(), 6)  # no duplicate for the renamed slug
         project.refresh_from_db()
         self.assertEqual(project.business_problem, 'My real text.')
         profile = Profile.load()
         self.assertEqual(profile.short_bio, 'My real bio.')
         self.assertEqual(profile.github_url, '')  # cleared on purpose, not refilled
+
+    def test_other_projects_start_as_unpublished_drafts(self):
+        seed()
+        drafts = Project.objects.exclude(project_type=Project.ProjectType.COURSE)
+        self.assertEqual(
+            sorted(drafts.values_list('slug', flat=True)),
+            ['ai-meeting-intelligence', 'gigo-sports', 'library-management-system', 'rfid-attendance-system'],
+        )
+        self.assertFalse(drafts.filter(is_published=True).exists())
 
     def test_deleted_suggested_skill_is_not_recreated(self):
         seed()

@@ -91,6 +91,14 @@ The page also includes a solution overview (section 02) and business value (sect
 | GitHub repository link | ⏳ | Create the GitHub repository and push. Waiting for Carlos's approval. |
 | Live deployment link (Render) | ⏳ | Deploy with `render.yaml` (Starter plan with disk). Waiting for Carlos's approval. |
 
+## Beyond the assignment (optional)
+
+The following four projects exist as **unpublished drafts**, so visitors never see them:
+- Fundación Kinal: RFID Attendance System, AI Meeting Intelligence (FastAPI, Ollama, Docker), Library Management System (microservices, REST APIs)
+- GIGO Sports (independent)
+
+GIGO Sports' problem statement and features come from its own README and brief. Complete each draft in the admin, then tick *published* to list it under "Professional & Independent Projects".
+
 ## Before the mock interview: content to add in `/admin/`
 
 1. **Profile:** upload the headshot and résumé PDF; add your LinkedIn URL and public email; write the short bio, introduction, entrepreneurial interests and approach.
@@ -103,7 +111,7 @@ The page also includes a solution overview (section 02) and business value (sect
 - `manage.py check`: no issues
 - `manage.py check --deploy` with the production settings: no issues (three checks silenced on purpose, as explained in `settings.py`)
 - `manage.py makemigrations --check`: no missing migrations
-- `manage.py test`: 51 tests pass
+- `manage.py test`: 53 tests pass
 - `collectstatic` with WhiteNoise's manifest storage: succeeds
 - Production-mode smoke test:
   - HTTP redirects to HTTPS
