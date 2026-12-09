@@ -6,9 +6,11 @@ Profile is a single record (photo, banner, résumé, links). Contact messages ar
 here as an inbox.
 """
 
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 
+from . import n8n
 from .models import (
     ContactMessage,
     Experience,
@@ -17,6 +19,7 @@ from .models import (
     ProjectImage,
     Skill,
     SkillCategory,
+    WorkflowShowcase,
 )
 
 
@@ -43,6 +46,42 @@ class ProjectImageInline(admin.TabularInline):
         return image_preview(obj.image, 60)
 
 
+def workflow_file_choices():
+    return [('', '— choose a sanitized workflow —')] + [(name, name) for name in n8n.available_files()]
+
+
+class WorkflowShowcaseForm(forms.ModelForm):
+    # A dropdown of the files in portfolio/workflows/, read each time the form opens.
+    workflow_file = forms.ChoiceField(
+        choices=workflow_file_choices,
+        help_text='Sanitized exports in portfolio/workflows/. Add one with: '
+                  'python manage.py sanitize_workflow "n8n_workflows/<export>.json" --slug <name>',
+    )
+
+    class Meta:
+        model = WorkflowShowcase
+        fields = '__all__'
+
+
+class WorkflowShowcaseInline(admin.StackedInline):
+    model = WorkflowShowcase
+    form = WorkflowShowcaseForm
+    extra = 0
+    max_num = 1
+    # Django capitalizes the first letter of inline headings, so the name must not start with 'n8n'.
+    verbose_name = 'Workflow showcase (n8n viewer, JSON download and live demo)'
+    verbose_name_plural = verbose_name
+    fields = (
+        'workflow_file', 'live_demo', 'allow_download', 'architecture', 'technical_explanation',
+        'fallback_preview', 'fallback_image', 'fallback_image_alt',
+    )
+    readonly_fields = ('fallback_preview',)
+
+    @admin.display(description='Current fallback screenshot')
+    def fallback_preview(self, obj):
+        return image_preview(obj.fallback_image, 80) if obj else '—'
+
+
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
     list_display = (
@@ -54,7 +93,7 @@ class ProjectAdmin(admin.ModelAdmin):
     search_fields = ('title', 'summary', 'tech_tags', 'tools_used')
     prepopulated_fields = {'slug': ('title',)}
     readonly_fields = ('cover_preview', 'created_at', 'updated_at')
-    inlines = [ProjectImageInline]
+    inlines = [WorkflowShowcaseInline, ProjectImageInline]
     actions = ['publish', 'unpublish']
     save_on_top = True
     fieldsets = (

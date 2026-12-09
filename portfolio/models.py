@@ -1,8 +1,9 @@
 """
 Database models for the portfolio.
 
-    Project         one case study (the six course projects and later ones)
-    ProjectImage    extra screenshots for a project
+    Project           one case study (the six course projects and later ones)
+    WorkflowShowcase  an n8n workflow shown on a project page (viewer, download, live demo)
+    ProjectImage      extra screenshots for a project
     Profile         the single "about me" record: name, photo, résumé, links
     SkillCategory   a group of skills (AI, Software Development, ...)
     Skill           one skill, linked to the projects that use it
@@ -16,7 +17,8 @@ without touching code.
 from django.db import models
 from django.urls import reverse
 
-from .validators import IMAGE_VALIDATORS, PDF_VALIDATORS
+from . import n8n
+from .validators import IMAGE_VALIDATORS, PDF_VALIDATORS, validate_workflow_file
 
 PLACEHOLDER_PREFIX = '[Placeholder'
 
@@ -45,7 +47,7 @@ class ProjectQuerySet(models.QuerySet):
 class Project(models.Model):
     class Category(models.TextChoices):
         AI = 'ai', 'Artificial Intelligence'
-        AUTOMATION = 'automation', 'Automation'
+        AUTOMATION = 'automation', 'AI & Automation'
         MACHINE_LEARNING = 'machine-learning', 'Machine Learning'
         WEB_DEVELOPMENT = 'web-development', 'Web Development'
 
@@ -153,6 +155,48 @@ class Project(models.Model):
             else:
                 tools.append((line, ''))
         return tools
+
+
+class WorkflowShowcase(models.Model):
+    """An n8n workflow shown on a project page: interactive viewer, static diagram,
+    sanitized download and, optionally, a live demo.
+
+    The workflow file is a sanitized copy in portfolio/workflows/, made with
+    `python manage.py sanitize_workflow`. Projects without a showcase are unchanged.
+    """
+
+    class LiveDemo(models.TextChoices):
+        NONE = '', 'No live demo'
+        JOB_SEARCH = 'job_search', 'Job search chat (n8n webhook)'
+
+    project = models.OneToOneField(Project, on_delete=models.CASCADE, related_name='workflow')
+    workflow_file = models.CharField(
+        max_length=100, validators=[validate_workflow_file],
+        help_text='Sanitized export in portfolio/workflows/ (create one with manage.py sanitize_workflow).',
+    )
+    architecture = models.TextField(
+        'workflow architecture', blank=True, help_text='How the nodes fit together. Shown above the interactive viewer.',
+    )
+    technical_explanation = models.TextField(blank=True, help_text='How it works under the hood.')
+    fallback_image = models.ImageField(
+        'fallback screenshot', upload_to='projects/workflows/', blank=True, validators=IMAGE_VALIDATORS,
+        help_text='Optional screenshot of the n8n canvas. Without one, a diagram is drawn from the workflow file.',
+    )
+    fallback_image_alt = models.CharField(max_length=200, blank=True)
+    allow_download = models.BooleanField(
+        'offer sanitized JSON download', default=True,
+        help_text='Visitors can download the sanitized workflow and import it into their own n8n.',
+    )
+    live_demo = models.CharField(max_length=30, choices=LiveDemo.choices, blank=True, default=LiveDemo.NONE)
+
+    class Meta:
+        verbose_name = 'n8n workflow'
+
+    def __str__(self):
+        return f'Workflow for {self.project}'
+
+    def load(self):
+        return n8n.load(self.workflow_file)
 
 
 class ProjectImage(models.Model):

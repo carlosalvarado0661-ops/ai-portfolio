@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+  Full-page workflow viewer: the fallback for "Full screen" on browsers without the
+  Fullscreen API (e.g. iPhone Safari), and a shareable link to the workflow itself.
+{% endcomment %}
+
+{% block seo %}{% include "partials/_seo.html" with title=project.title|add:" · Workflow" description=project.summary %}
+<meta name="robots" content="noindex">{% endblock seo %}
+
+{% block nav %}{% endblock nav %}
+{% block footer %}{% endblock footer %}
+
+{% block content %}
+<div class="wf-page">
+  <header class="wf-page-header">
+    <a class="link-arrow" href="{{ project.get_absolute_url }}#architecture"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the case study</a>
+    <h1 class="wf-page-title">{{ project.title }} <span>· n8n workflow</span></h1>
+  </header>
+  {% include "portfolio/partials/_workflow_viewer.html" with fullpage=True %}
+</div>
+{% endblock content %}
+
+{% block extra_scripts %}
+<script src="{% static 'portfolio/js/workflow-viewer.js' %}" defer></script>
+{% endblock extra_scripts %}

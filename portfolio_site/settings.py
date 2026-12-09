@@ -12,6 +12,8 @@ On Render (which sets RENDER=true) environment variables switch on the live setu
   DJANGO_MEDIA_ROOT    uploads on the persistent disk, e.g. /var/data/media
   DATABASE_URL         optional: use PostgreSQL instead of SQLite
   EMAIL_HOST, ...      optional: SMTP for contact-form notifications
+  N8N_JOB_SEARCH_WEBHOOK_URL, N8N_DEMO_SECRET
+                       optional: connect the Job Search Agent chat to n8n (live mode)
 See README.md for the full table.
 """
 
@@ -219,6 +221,35 @@ CONTACT_NOTIFY_EMAIL = os.environ.get('CONTACT_NOTIFY_EMAIL', '')
 
 # Contact form: at most this many messages per visitor address per hour.
 CONTACT_RATE_LIMIT = int(os.environ.get('CONTACT_RATE_LIMIT', '5'))
+
+
+# --- Cache (rate limits) --------------------------------------------------------
+# A database cache, so both gunicorn workers share one count per visitor. Its table
+# is created by migration portfolio/0003_create_cache_table.
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'portfolio_cache',
+        'OPTIONS': {'MAX_ENTRIES': 5000},
+    }
+}
+
+
+# --- Live n8n demo (Job Search Agent) -------------------------------------------
+# The chat on the Job Search Agent page talks to Django, never to n8n directly.
+# Django forwards each message to the n8n webhook with a secret header, so the
+# webhook address and secret stay on the server. Without both values the chat runs
+# in clearly labelled demonstration mode with sample results.
+
+N8N_JOB_SEARCH_WEBHOOK_URL = os.environ.get('N8N_JOB_SEARCH_WEBHOOK_URL', '').strip()
+N8N_DEMO_SECRET = os.environ.get('N8N_DEMO_SECRET', '').strip()
+N8N_DEMO_HEADER = os.environ.get('N8N_DEMO_HEADER', 'X-Portfolio-Demo-Key').strip()
+N8N_DEMO_TIMEOUT = int(os.environ.get('N8N_DEMO_TIMEOUT', '45'))      # seconds to wait for the agent
+DEMO_RATE_PER_HOUR = int(os.environ.get('DEMO_RATE_PER_HOUR', '10'))  # messages per visitor per hour
+DEMO_DAILY_LIMIT = int(os.environ.get('DEMO_DAILY_LIMIT', '60'))      # live messages per day, whole site
+DEMO_MAX_TURNS = int(os.environ.get('DEMO_MAX_TURNS', '12'))          # messages per conversation
+DEMO_MAX_MESSAGE_CHARS = 500
 
 
 # --- Security -------------------------------------------------------------------

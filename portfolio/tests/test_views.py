@@ -52,19 +52,24 @@ class PortfolioPageTests(TestCase):
 
     def test_projects_page_lists_course_projects_first_section(self):
         response = self.client.get(reverse('portfolio:project_list'))
-        self.assertEqual(len(response.context['course_projects']), 6)
+        course = [p.slug for p in response.context['course_projects']]
+        self.assertEqual(len(course), 7)  # the six required projects, then the ACE midterm
+        self.assertEqual(course[-1], 'ace-handy-man-services')
         self.assertContains(response, 'AI Course Projects')
         self.assertContains(response, 'Professional &amp; Independent Projects')
 
     def test_category_filter(self):
         response = self.client.get(reverse('portfolio:project_list'), {'category': 'automation'})
-        self.assertEqual([p.slug for p in response.context['course_projects']], ['n8n-agent-workflow'])
+        self.assertEqual(
+            [p.slug for p in response.context['course_projects']], ['n8n-agent-workflow', 'ace-handy-man-services'],
+        )
         self.assertContains(response, 'filter-pill is-active')
+        self.assertContains(response, 'AI &amp; Automation')
 
     def test_unknown_category_shows_everything(self):
         response = self.client.get(reverse('portfolio:project_list'), {'category': 'nonsense'})
         self.assertEqual(response.context['active_category'], '')
-        self.assertEqual(len(response.context['course_projects']), 6)
+        self.assertEqual(len(response.context['course_projects']), 7)
 
     def test_draft_is_hidden_from_visitors(self):
         Project.objects.filter(slug='campus-skillswap').update(is_published=False)

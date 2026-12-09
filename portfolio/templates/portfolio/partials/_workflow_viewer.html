@@ -1,0 +1,64 @@
+{% comment %}
+  n8n workflow viewer: the official <n8n-demo> component (read-only, zoom and pan),
+  with a static picture of the same workflow underneath. The static picture shows
+  without JavaScript, while the viewer loads, and whenever the viewer cannot load.
+  Needs: project, workflow (workflow_views.workflow_context). Optional: fullpage=True.
+  Behaviour: portfolio/static/portfolio/js/workflow-viewer.js
+{% endcomment %}
+{% with showcase=workflow.showcase json_id="wf-data-"|add:project.slug %}
+<div class="wf-viewer{% if fullpage %} is-fullpage{% endif %}" data-wf-viewer data-state="static"
+     style="--wf-diagram-height:{{ workflow.diagram.height|add:24 }}px"
+     data-json-id="{{ json_id }}"
+     data-fullpage-url="{% url 'portfolio:workflow_page' project.slug %}"
+     data-component-src="https://cdn.jsdelivr.net/npm/@n8n_io/n8n-demo-component@1.0.20/n8n-demo.bundled.js"
+     data-component-integrity="sha384-aFom9fiO8R2aGLz5XooQK70H33kayU/NpPVVA0OayjMc7Qg+gePQOJOEINwGSx1q">
+  <div class="wf-toolbar">
+    <div class="wf-modes" role="group" aria-label="How to show the workflow">
+      <button type="button" class="wf-mode" data-wf-mode="interactive" aria-pressed="false" hidden>
+        <i class="bi bi-diagram-3" aria-hidden="true"></i> Interactive
+      </button>
+      <button type="button" class="wf-mode" data-wf-mode="static" aria-pressed="true" hidden>
+        <i class="bi bi-image" aria-hidden="true"></i> Static diagram
+      </button>
+      <span class="wf-title" data-wf-title>{{ workflow.data.name }} · {{ workflow.summary.node_count }} nodes</span>
+    </div>
+    <div class="wf-actions">
+      {% if showcase.allow_download %}
+        <a class="wf-action" href="{% url 'portfolio:workflow_download' project.slug %}" download>
+          <i class="bi bi-download" aria-hidden="true"></i> <span>Download JSON</span>
+        </a>
+      {% endif %}
+      {% if fullpage %}
+        <a class="wf-action" href="{{ project.get_absolute_url }}#architecture">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> <span>Close</span>
+        </a>
+      {% else %}
+        <a class="wf-action" href="{% url 'portfolio:workflow_page' project.slug %}" data-wf-fullscreen>
+          <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> <span data-wf-fullscreen-label>Full screen</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="wf-stage">
+    <div class="wf-static" data-wf-static>
+      {% if showcase.fallback_image %}
+        <img class="wf-screenshot" src="{{ showcase.fallback_image.url }}"
+             alt="{{ showcase.fallback_image_alt|default:'Screenshot of the workflow in the n8n editor' }}" loading="lazy">
+      {% else %}
+        {% include "portfolio/partials/_workflow_diagram.html" with diagram=workflow.diagram %}
+      {% endif %}
+    </div>
+    <div class="wf-interactive" data-wf-interactive></div>
+    <p class="wf-status" data-wf-status role="status" hidden></p>
+  </div>
+
+  <p class="wf-hint" data-wf-hint hidden>
+    <i class="bi bi-hand-index" aria-hidden="true"></i>
+    Click the canvas, then scroll to zoom and drag to pan. Double-click a node to see its settings.
+    It's a read-only copy: nothing you do here changes the workflow. Warning icons mark nodes whose
+    credentials were removed from this public copy.
+  </p>
+</div>
+{{ workflow.data|json_script:json_id }}
+{% endwith %}

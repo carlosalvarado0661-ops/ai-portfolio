@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /admin/
 Disallow: /accounts/
+Disallow: /projects/*/demo/
 
 Sitemap: {{ request.scheme }}://{{ request.get_host }}{% url 'sitemap' %}

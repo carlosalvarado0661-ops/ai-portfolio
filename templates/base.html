@@ -18,14 +18,15 @@
 </head>
 <body>
   <a class="skip-link visually-hidden-focusable" href="#main">Skip to main content</a>
-  {% include "partials/_nav.html" %}
+  {% block nav %}{% include "partials/_nav.html" %}{% endblock nav %}
 
   <main id="main" tabindex="-1">
     {% include "partials/_messages.html" %}
     {% block content %}{% endblock content %}
   </main>
 
-  {% include "partials/_footer.html" %}
+  {% block footer %}{% include "partials/_footer.html" %}{% endblock footer %}
   {% bootstrap_javascript %}
+  {% block extra_scripts %}{% endblock extra_scripts %}
 </body>
 </html>

@@ -16,7 +16,9 @@ class SeedCommandTests(TestCase):
     def test_creates_the_six_required_course_projects(self):
         seed()
         course = Project.objects.filter(project_type=Project.ProjectType.COURSE, is_published=True)
-        self.assertEqual(course.count(), 6)
+        required = ['ai-chatbot', 'n8n-agent-workflow', 'langchain-agent', 'ai-studio-media',
+                    'machine-learning', 'campus-skillswap']
+        self.assertEqual(list(course.values_list('slug', flat=True)), required + ['ace-handy-man-services'])
         self.assertEqual(Project.objects.filter(is_featured=True).count(), 3)
         self.assertTrue(all(p.needs_review for p in course))
 
@@ -41,7 +43,7 @@ class SeedCommandTests(TestCase):
         seed()
 
         course = Project.objects.filter(project_type=Project.ProjectType.COURSE)
-        self.assertEqual(course.count(), 6)  # no duplicate for the renamed slug
+        self.assertEqual(course.count(), 7)  # no duplicate for the renamed slug
         project.refresh_from_db()
         self.assertEqual(project.business_problem, 'My real text.')
         profile = Profile.load()

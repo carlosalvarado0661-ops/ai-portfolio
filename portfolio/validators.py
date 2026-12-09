@@ -39,3 +39,16 @@ PDF_VALIDATORS = [
     validate_file_size,
     validate_pdf_signature,
 ]
+
+
+def validate_workflow_file(value):
+    """A published workflow must exist in portfolio/workflows/ and contain nothing private."""
+    from . import n8n  # imported here: n8n.py is plain Python, but keep validators import-light
+
+    if value not in n8n.available_files():
+        raise ValidationError(
+            f'"{value}" is not in portfolio/workflows/. Create it with: manage.py sanitize_workflow <export.json>'
+        )
+    problems = n8n.find_leaks(n8n.load(value))
+    if problems:
+        raise ValidationError(f'This workflow still contains private data: {"; ".join(problems[:3])}')

@@ -14,6 +14,10 @@ venv/
 media/
 staticfiles/
 
+# Original n8n workflow exports: they contain credential IDs, spreadsheet IDs,
+# webhook IDs and email addresses. Only sanitized copies are published.
+n8n_workflows/
+
 # Secrets and local tooling
 .env
 .env.*

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load portfolio_tags %}
+{% load static portfolio_tags %}
 
 {% block seo %}{% include "partials/_seo.html" with title=project.title description=project.summary image=project.cover_url %}{% endblock seo %}
 
@@ -41,8 +41,11 @@
       </ul>
     {% endif %}
 
-    {% if project.github_url or project.demo_url %}
+    {% if project.github_url or project.demo_url or workflow.showcase.live_demo %}
       <div class="case-actions">
+        {% if workflow.showcase.live_demo %}
+          <a class="btn btn-brand" href="#live-demo"><i class="bi bi-chat-dots" aria-hidden="true"></i> Try the live demo</a>
+        {% endif %}
         {% if project.github_url %}
           <a class="btn btn-brand" href="{{ project.github_url }}" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> View on GitHub</a>
         {% endif %}
@@ -94,6 +97,26 @@
               <p class="empty-note">Details coming soon.</p>
             {% endif %}
 
+          {% elif section.kind == "workflow" %}
+            {% if section.text %}{% include "portfolio/partials/_rich_text.html" with text=section.text %}{% endif %}
+            <div class="mt-4">{% include "portfolio/partials/_workflow_viewer.html" %}</div>
+            <details class="wf-node-list">
+              <summary>All {{ workflow.summary.node_count }} nodes, in order</summary>
+              <ol>
+                {% for node in workflow.nodes %}
+                  <li{% if node.parent %} class="is-sub"{% endif %}>
+                    <strong>{{ node.name }}</strong>
+                    <span>{{ node.kind }}{% if node.parent %} · attached to {{ node.parent }}{% endif %}</span>
+                  </li>
+                {% endfor %}
+              </ol>
+            </details>
+
+          {% elif section.kind == "demo" %}
+            {% if workflow.showcase.live_demo == "job_search" %}
+              {% include "portfolio/partials/_job_search_demo.html" %}
+            {% endif %}
+
           {% elif section.kind == "visuals" %}
             {% if images %}
               <div class="gallery">
@@ -113,8 +136,13 @@
             {% endif %}
 
           {% elif section.kind == "links" %}
-            {% if project.github_url or project.demo_url %}
+            {% if project.github_url or project.demo_url or workflow.showcase.allow_download %}
               <div class="d-flex flex-wrap gap-3">
+                {% if workflow.showcase.allow_download %}
+                  <a class="btn btn-outline-brand" href="{% url 'portfolio:workflow_download' project.slug %}" download>
+                    <i class="bi bi-download" aria-hidden="true"></i> Download sanitized n8n workflow (JSON)
+                  </a>
+                {% endif %}
                 {% if project.github_url %}
                   <a class="btn btn-brand" href="{{ project.github_url }}" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i> GitHub repository</a>
                 {% endif %}
@@ -141,6 +169,13 @@
           {% if project.tag_list %}
             <dt>Technologies</dt>
             <dd>{{ project.tag_list|join:", " }}</dd>
+          {% endif %}
+          {% if workflow %}
+            <dt>Built with</dt>
+            <dd>n8n · {{ workflow.summary.node_count }} nodes{% if workflow.summary.agent_count %} · {{ workflow.summary.agent_count }} AI agent{{ workflow.summary.agent_count|pluralize }}{% endif %}</dd>
+            {% if workflow.summary.trigger %}<dt>Starts on</dt><dd>{{ workflow.summary.trigger }}</dd>{% endif %}
+            {% if workflow.summary.models %}<dt>AI model</dt><dd>{{ workflow.summary.models|join:", " }}</dd>{% endif %}
+            {% if workflow.summary.services %}<dt>Connects to</dt><dd>{{ workflow.summary.services|join:", " }}</dd>{% endif %}
           {% endif %}
           {% if skills %}
             <dt>Skills shown</dt>
@@ -178,3 +213,10 @@
   {% endif %}
 </article>
 {% endblock content %}
+
+{% block extra_scripts %}
+  {% if workflow %}
+    <script src="{% static 'portfolio/js/workflow-viewer.js' %}" defer></script>
+    {% if workflow.showcase.live_demo %}<script src="{% static 'portfolio/js/job-search-demo.js' %}" defer></script>{% endif %}
+  {% endif %}
+{% endblock extra_scripts %}

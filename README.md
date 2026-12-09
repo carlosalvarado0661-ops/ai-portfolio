@@ -13,7 +13,8 @@ Finance & Management Information Systems · Baylor University · Class of 2027.
 | Home | `/` | LinkedIn-style profile header (cover banner, photo, links), three featured projects, areas of expertise, about and experience previews, contact call to action |
 | About | `/about/` | Introduction, interests, approach to business problems, education and experience timeline |
 | Projects | `/projects/` | All case studies, filterable by category, in two groups: AI course projects first, then professional and independent projects |
-| Project detail | `/projects/<slug>/` | A ten-section case study with breadcrumb, technology tags, screenshots, GitHub / demo links, and previous / next navigation |
+| Project detail | `/projects/<slug>/` | A ten-section case study with breadcrumb, technology tags, screenshots, GitHub / demo links, and previous / next navigation. n8n projects add the workflow architecture, an interactive read-only workflow viewer, a sanitized JSON download, and (Job Search Agent) a chat demo |
+| Workflow viewer | `/projects/<slug>/workflow/` | The n8n workflow on its own page, full width |
 | Skills | `/skills/` | Skills grouped by discipline, each linked to the projects that use it (no percentage bars or star ratings) |
 | Résumé | `/resume/` | Education, experience, skills, selected projects, certifications, plus an embedded PDF with a download button once a PDF is uploaded |
 | Contact | `/contact/` | Email / LinkedIn / GitHub links and a validated, CSRF-protected contact form with spam protection |
@@ -33,18 +34,26 @@ Everything on these pages comes from the database and is edited in the Django ad
 ```
 portfolio_site/        project settings, top-level URLs, WSGI, deploy helpers
 portfolio/             the portfolio app
-  models.py            Project, ProjectImage, Profile, SkillCategory, Skill, Experience, ContactMessage
+  models.py            Project, ProjectImage, Profile, SkillCategory, Skill, Experience, ContactMessage, WorkflowShowcase
   views.py             one function per page; drafts are visible only to staff
   admin.py             how each model is edited in /admin/
   forms.py             contact form (with a honeypot field against bots)
-  seed_data.py         starting content: the six course projects, skills, timeline
+  seed_data.py         starting content: the course projects, skills, timeline
   management/commands/seed_portfolio.py   loads seed_data.py without overwriting edits
+  management/commands/sanitize_workflow.py  makes a public copy of an n8n export
+  n8n.py               sanitizes n8n exports, checks for leaks, describes and lays out workflows
+  workflows/           the sanitized, public n8n workflow files
+  workflow_views.py    workflow page, JSON download, and the demo chat endpoints
+  job_search_demo.py   talks to the n8n webhook (server-side only) and cleans its answers
+  ratelimit.py         per-visitor and site-wide limits (contact form, demo chat)
   context_processors.py  profile + navigation available to every template
   templates/portfolio/   one template per page, plus partials/ (cards, banner, timeline…)
-  static/portfolio/      site.css, favicon, placeholder avatar
-  tests/               53 tests: models, pages, contact form, seed command, admin
+  static/portfolio/      site.css, favicon, placeholder avatar, js/ (workflow viewer, demo chat)
+  tests/               109 tests: models, pages, contact form, seed command, admin, n8n workflows, demo chat
 accounts/              staff sign-in and sign-out (no public registration)
 templates/             base layout, nav, footer, SEO tags, error pages (404, 403, 500)
+docs/                  requirements checklist, live-demo setup (N8N_LIVE_DEMO.md), n8n/ demo workflow
+n8n_workflows/         original n8n exports: git-ignored, never published
 ```
 
 **How a request flows:** `portfolio_site/urls.py` → `portfolio/urls.py` → a view in `portfolio/views.py` queries the models → renders a template that extends `templates/base.html`.
@@ -56,6 +65,7 @@ templates/             base layout, nav, footer, SEO tags, error pages (404, 403
 - `SkillCategory` and `Skill` group skills, and each skill links to projects.
 - `Experience` holds the timeline: education, work, and certifications.
 - `ContactMessage` stores every message sent through the contact form.
+- `WorkflowShowcase` attaches a sanitized n8n workflow to a project: architecture and technical text, an optional fallback screenshot, whether the JSON can be downloaded, and which live demo (if any) the page shows.
 
 **Authentication where it matters:** visitors never need an account. A staff user who signs in at `/accounts/login/` can preview unpublished projects, sees "Edit in admin" shortcuts and placeholder notices, and manages everything in `/admin/`.
 
@@ -100,6 +110,24 @@ Seeded text that still needs your input starts with `[Placeholder` and appears g
 
 Uploads accept JPG / PNG / WebP images and PDF résumés, up to 5 MB each.
 
+## n8n workflows
+
+Two projects show their n8n workflow: the **n8n Job Search Agent** (the required n8n course project) and the **ACE Handy Man Multi-Agent Workflow** (the course midterm). Each page has the workflow architecture, a technical explanation, an interactive read-only viewer (n8n's official `<n8n-demo>` component, with zoom, pan and full screen), a list of every node, and a download of the sanitized JSON. If the viewer cannot load, a static diagram drawn from the same file is shown instead.
+
+**Only sanitized copies are ever published.** The original exports in `n8n_workflows/` contain credential IDs, spreadsheet IDs, webhook IDs and email addresses, so that folder is git-ignored. To add or update a workflow:
+
+```powershell
+# 1. Export the workflow from n8n into n8n_workflows/ (stays on your computer)
+# 2. Make the public copy (removes credentials, IDs, private links and emails, then checks for leaks)
+.\djangovenv\Scripts\python.exe manage.py sanitize_workflow "n8n_workflows/My Workflow.json" --slug my-workflow --dry-run
+.\djangovenv\Scripts\python.exe manage.py sanitize_workflow "n8n_workflows/My Workflow.json" --slug my-workflow
+# 3. In /admin/ open the project and fill in the "Workflow showcase" box: pick my-workflow.json
+```
+
+The command refuses to write the file if anything private remains. The site checks every file again before showing or offering it for download.
+
+**Live demo:** the Job Search Agent chat runs in demonstration mode (clearly labelled sample results) until you connect a separate demo copy of the workflow on n8n Cloud. Step-by-step setup, costs and the hosting comparison are in [`docs/N8N_LIVE_DEMO.md`](docs/N8N_LIVE_DEMO.md).
+
 ## Deploying to Render
 
 The same code runs locally and on Render. On Render (which sets `RENDER=true`) the live settings switch on: HTTPS only, secure cookies, HSTS, WhiteNoise static files, and production checks. The site refuses to start with debug on or without its own secret key.
@@ -138,6 +166,8 @@ The same code runs locally and on Render. On Render (which sets `RENDER=true`) t
 | `CONTACT_NOTIFY_EMAIL` | Where notifications go (defaults to the public email on the Profile) |
 | `CONTACT_RATE_LIMIT` | Contact messages allowed per visitor per hour (default 5) |
 | `DJANGO_HSTS_SECONDS` | HSTS duration (default one hour; raise it once the site is settled) |
+| `N8N_JOB_SEARCH_WEBHOOK_URL`, `N8N_DEMO_SECRET` | Turn on the live Job Search Agent demo. Leave unset for demonstration mode. See `docs/N8N_LIVE_DEMO.md`. |
+| `DEMO_RATE_PER_HOUR`, `DEMO_DAILY_LIMIT`, `DEMO_MAX_TURNS`, `N8N_DEMO_TIMEOUT` | Demo chat limits (defaults 10 per visitor per hour, 60 per day site-wide, 12 per conversation, 45 seconds) |
 
 **Email:** contact messages are always saved and readable in the admin. Email notifications are **not configured yet**. Once SMTP settings are added, send a test message and confirm it arrives before relying on it.
 
@@ -154,6 +184,9 @@ Push to `main` and Render redeploys automatically. The database and uploads on t
 - The contact form is CSRF-protected, validated, rate-limited per visitor, and has a honeypot field. No IP addresses are stored.
 - Uploads are limited by type and size, and a PDF must really be a PDF.
 - There is no public registration. Sign-in is for the site owner.
+- n8n workflows are published only as sanitized copies, re-checked for leaks before every display or download. The originals are git-ignored.
+- The live demo's n8n address and secret exist only in environment variables. The browser talks only to this site, which validates each message (JSON only, 500 characters, CSRF-protected), applies per-visitor, per-conversation and daily limits, never follows redirects, and returns only cleaned text and Adzuna links. The demo workflow has no Google Sheets access.
+- Rate-limit counts live in a database cache table, created by a migration (no extra setup step).
 
 ## What changed from the Learning Log project
 

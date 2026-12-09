@@ -2,8 +2,9 @@
 Starting content for the portfolio, loaded by `python manage.py seed_portfolio`.
 
 Rules followed here:
-  * Facts come only from the course code itself (../langchain_project_1, ../ml and
-    ../n8n) or from information Carlos provided. Nothing is invented.
+  * Facts come only from the course code itself (../langchain_project_1, ../ml,
+    ../n8n and the exported workflows in n8n_workflows/) or from information Carlos
+    provided. Nothing is invented.
   * Everything else is a "[Placeholder: ...]" prompt. The site shows these greyed
     out, and the project is flagged needs_review until Carlos rewrites them in the admin.
 """
@@ -60,20 +61,76 @@ COURSE_PROJECTS = [
         **_placeholders(),
     },
     {
+        # The required "n8n Agent Workflow" project is the Job Search Agent
+        # (source: n8n_workflows/Job Search.json, published as workflows/job-search-agent.json).
         'slug': 'n8n-agent-workflow',
-        'title': 'n8n Agent Workflow',
-        'summary': 'An AI agent workflow built in n8n, a visual automation platform, self-hosted with Docker.',
+        'title': 'n8n Job Search Agent',
+        'summary': (
+            'An AI career-search agent built in n8n: a student describes their major, interests and '
+            'preferred location in a chat, and the agent searches live US job listings through the Adzuna API.'
+        ),
+        'description': (
+            'The n8n Agent Workflow project for my AI course. A student chats with an AI agent, which turns '
+            'the conversation into searches of current US job listings, returns the matches in a fixed '
+            'format, and saves each listing to a Google Sheet.'
+        ),
         'category': 'automation',
         'placeholder_icon': 'workflow',
-        'tech_tags': 'n8n, Agents',
+        'tech_tags': 'n8n, AI Agents, OpenAI, Adzuna API, Google Sheets',
         'is_featured': True,
         'display_order': 20,
         **_placeholders(
+            business_problem=(
+                'College students looking for internships and entry-level jobs have to translate their major '
+                'and interests into search keywords, search again when nothing comes back, and keep track of '
+                'promising listings on their own.\n\n'
+                'This workflow hands that loop to an AI agent: the student describes what they want in plain '
+                'language, and the agent decides what to search for, broadens the search when needed, and '
+                'keeps a running list of results.'
+            ),
+            solution_overview=(
+                "A chat message starts the workflow. An n8n AI Agent running OpenAI's gpt-4o-mini first makes "
+                "sure it knows the student's major, interests and location, and asks for anything missing. It "
+                "then calls an HTTP Request tool connected to Adzuna's US job search API. The first search "
+                'requires all of the main keywords; if nothing comes back, the agent broadens it with '
+                '"any of these words" terms, and it uses an exact-phrase search only when the student names a '
+                'specific job title. It makes at most two searches, and a Simple Memory node keeps the recent '
+                'conversation so the student can refine the request.\n\n'
+                'A Structured Output Parser forces the answer into a fixed JSON shape: a short reply for the '
+                'chat, plus a list of jobs with ID, title, company, location, salary range, link, posting date '
+                'and description. The reply goes back to the chat, while a Code node splits the job list into '
+                'one item per listing and a Google Sheets node appends each one to a results spreadsheet, '
+                'updating rows that already exist (matched on Job ID) so repeated searches do not create '
+                'duplicates.'
+            ),
             tools_used=(
                 'n8n 2.35.7 — visual workflow and AI agent builder\n'
                 'Docker Compose — runs n8n locally in a container, with a named volume that keeps '
                 'workflows between restarts\n'
-                '[Placeholder: Add the AI model, APIs, and other services the workflow connects to, one per line.]'
+                'n8n AI Agent — the conversational agent that decides when and how to search\n'
+                'OpenAI gpt-4o-mini — the language model behind the agent\n'
+                'Simple Memory — keeps the recent conversation for follow-up questions\n'
+                'Adzuna Jobs API — live US job listings, called through an HTTP Request tool\n'
+                'Structured Output Parser — returns the reply and the job list as predictable JSON\n'
+                'JavaScript Code node — splits the job list into one item per listing\n'
+                'Google Sheets — stores every listing, matched on Job ID to avoid duplicates'
+            ),
+            key_features=(
+                'Chat interface: students describe themselves in plain language\n'
+                'Asks for the major, interests and location before searching, if any is missing\n'
+                'Search strategy: all keywords first, a broader "any of these words" search if nothing is found, '
+                'exact-phrase search only on request\n'
+                'At most two searches per request, and only listings the API actually returned\n'
+                'Structured results: title, company, location, salary range, link, posting date and description\n'
+                'Results saved to Google Sheets with no duplicates, thanks to Job ID matching'
+            ),
+            business_value=(
+                'Turns a multi-step job search into one conversation, using live listings from a job API '
+                "instead of the model's general knowledge.\n\n"
+                'The agent reports only listings the API returned, each with a link, so every result can be '
+                'checked and followed up.\n\n'
+                'Every listing lands in a Google Sheet without duplicates, which gives the student a ready-made '
+                'tracking list.'
             ),
         ),
     },
@@ -178,6 +235,195 @@ COURSE_PROJECTS = [
         **_placeholders(),
     },
 ]
+
+
+# --- Other course projects: published, listed after the six required ones ---------
+
+ADDITIONAL_COURSE_PROJECTS = [
+    {
+        # The AI course midterm (source: n8n_workflows/MidTerm2.json, published as
+        # workflows/ace-handy-man-services.json). Every fact below comes from that file.
+        'slug': 'ace-handy-man-services',
+        'title': 'ACE Handy Man Multi-Agent Workflow',
+        'summary': (
+            'A multi-agent n8n workflow that turns a handyman service request into a priced estimate with '
+            'three proposed appointment times, and flags unclear requests for human review.'
+        ),
+        'description': (
+            'The midterm project for my AI course, built around the ACE Handy Man Services scenario. Four AI '
+            'agents split the work of handling a customer request: intake, pricing, scheduling and the '
+            'customer email.'
+        ),
+        'category': 'automation',
+        'eyebrow': 'Multi-agent automation',
+        'placeholder_icon': 'workflow',
+        'tech_tags': 'n8n, Multi-Agent AI, OpenAI, Google Sheets, Gmail',
+        'display_order': 70,
+        **_placeholders(
+            business_problem=(
+                'A handyman business receives service requests as free text: customers describe the problem '
+                'in their own words, give a preferred date and time, and choose how urgent it is.\n\n'
+                'For every request, someone has to work out which service it needs, look up the base price, '
+                'the travel fee for the customer\'s ZIP code and the urgency fee, suggest appointment times, '
+                'and write back to the customer. Requests that are unclear or outside the service catalog '
+                'need a person\'s attention instead of an automatic quote.'
+            ),
+            solution_overview=(
+                'A new row in the customer-responses sheet starts the workflow (the Google Sheets trigger checks '
+                'every minute). Four AI agents, each with its own gpt-4o-mini model and structured output '
+                'parser, handle one step each:\n\n'
+                '1. Intake Agent: reads the request, looks up the active services in the Service_Prices sheet, '
+                "and returns the customer's details, the matched service, the requested date and time, an "
+                'urgency level and a status. Requests that need clarification go to an email alert instead of '
+                'pricing.\n'
+                '2. Pricing Agent: looks up the base price (Service_Prices), the travel fee for the customer\'s '
+                'ZIP code, with a DEFAULT row as fallback (Travel_Fees), and the urgency fee (Urgency_Fees). A '
+                'Code node, not the AI, adds the three amounts into the total quote after checking that each '
+                'one is a valid number.\n'
+                '3. Scheduling Agent: proposes three appointment times in the America/Chicago time zone that '
+                'respect the urgency window (High within 24 hours, Medium within 48 hours, Low within 3–4 days) '
+                'and never fall in the past. Requests it cannot schedule go to a review email.\n'
+                '4. Communications Agent: writes the customer email with the itemized estimate and the three '
+                'proposed times, stated clearly as proposals, and a Gmail node sends it. In the current version '
+                "all three Gmail nodes send to the workflow owner's address."
+            ),
+            tools_used=(
+                'n8n — visual workflow and multi-agent builder\n'
+                'n8n AI Agent nodes (4) — intake, pricing, scheduling and communications\n'
+                'OpenAI gpt-4o-mini — the language model behind each agent\n'
+                'Structured Output Parsers (4) — one JSON schema per agent\n'
+                'Google Sheets — request intake (trigger) plus the service, travel-fee and urgency-fee tables, '
+                'used as agent tools\n'
+                'JavaScript Code node — calculates the total quote outside the AI\n'
+                'If nodes (2) — route requests that need clarification or review\n'
+                'Gmail — clarification alerts, scheduling-review alerts and the estimate email'
+            ),
+            key_features=(
+                'Four specialized AI agents, each with one job and its own output schema\n'
+                'Matches free-text descriptions to the active service catalog by meaning, not exact wording\n'
+                'Prices come only from Google Sheets: the agents are told never to invent services or prices\n'
+                'Total quote calculated by code, with checks for missing or invalid amounts\n'
+                'Three proposed appointment times that respect urgency windows and never fall in the past\n'
+                'Human in the loop: unclear requests and scheduling problems trigger email alerts instead of an estimate\n'
+                'Customer email with an itemized estimate, clearly marked as proposals and not a confirmed booking'
+            ),
+            business_value=(
+                "Each request gets a consistent, itemized estimate built only from the business's own price "
+                'sheets.\n\n'
+                'Prices, fees and the service catalog can be changed in Google Sheets without touching the '
+                'workflow.\n\n'
+                'Unclear or unusual requests go to a person by email instead of producing a wrong quote, and '
+                'customers get three appointment options that match how urgent their request is.'
+            ),
+        ),
+    },
+]
+
+
+# --- n8n workflows shown on project pages (see models.WorkflowShowcase) -----------
+# Keyed by the project's seed slug. The files are sanitized copies made with
+# `python manage.py sanitize_workflow`; the originals stay in n8n_workflows/ (git-ignored).
+
+WORKFLOW_SHOWCASES = {
+    'n8n-agent-workflow': {
+        'workflow_file': 'job-search-agent.json',
+        'live_demo': 'job_search',
+        'allow_download': True,
+        'architecture': (
+            'Ten nodes in three parts.\n\n'
+            'Conversation: "When chat message received" starts the AI Agent. Four sub-nodes plug into the '
+            'agent: the OpenAI Chat Model (gpt-4o-mini), Simple Memory, the HTTP Request tool that searches '
+            'Adzuna, and a Structured Output Parser.\n\n'
+            "Chat reply: Edit Fields takes the reply text from the agent's structured answer and returns it "
+            'to the chat.\n\n'
+            'Record keeping: a Code node turns the jobs array into one item per listing, and "Append or update '
+            'row in sheet" writes each one to Google Sheets, using Job ID as the matching column. Both '
+            'branches end in a No Operation node.'
+        ),
+        'technical_explanation': (
+            "The agent is n8n's AI Agent node (up to 10 reasoning steps) on OpenAI's gpt-4o-mini. Its only "
+            "tool is an HTTP Request node pointed at Adzuna's US search endpoint "
+            '(api.adzuna.com/v1/api/jobs/us/search/1). The model fills in four query parameters itself (what, '
+            "where, what_or and what_phrase) through n8n's $fromAI() expressions, guided by the tool "
+            'description; results_per_page is fixed at 10. The Adzuna app ID and key live in an n8n '
+            'credential, not in the workflow.\n\n'
+            'The system prompt sets the search strategy: required keywords first (what), a broader "any of '
+            'these words" search (what_or) only when the first search finds nothing, an exact phrase '
+            '(what_phrase) only for a specific title, and at most two searches. It also tells the agent '
+            'which fields of each Adzuna result to use and never to invent listings.\n\n'
+            'A Structured Output Parser makes the answer predictable: a reply plus a jobs array with id, '
+            'title, company, location, link, salary_min, salary_max, posted and description. Because the '
+            'answer is structured, ordinary nodes can use it: Edit Fields returns the reply to the chat, and '
+            'a JavaScript Code node turns the jobs into separate items for Google Sheets, which uses "Append '
+            'or Update" with Job ID as the matching column.\n\n'
+            'The live demo on this page runs a separate copy of the workflow: a Webhook trigger protected by '
+            'a secret header replaces the chat trigger, a Respond to Webhook node returns the structured '
+            'answer, and the Google Sheets branch is removed, so visitors never write to a spreadsheet. The '
+            "portfolio's server calls that webhook, so its address and secret are never sent to the browser."
+        ),
+    },
+    'ace-handy-man-services': {
+        'workflow_file': 'ace-handy-man-services.json',
+        'live_demo': '',
+        'allow_download': True,
+        'architecture': (
+            '23 nodes. The main path runs left to right: Google Sheets Trigger → Intake Agent → Needs '
+            'Clarification? → Pricing Agent → Calculate Total Quote → Scheduling Agent → Scheduling Needs '
+            'Review? → Communications Agent → Send Customer Estimate.\n\n'
+            'Two branches leave the main path: "Needs Clarification?" sends unclear requests to the '
+            'Clarification Alert email, and "Scheduling Needs Review?" sends scheduling problems to the '
+            'Scheduling Review Alert email.\n\n'
+            'Each agent has its own sub-nodes: an OpenAI Chat Model and a Structured Output Parser for all '
+            'four. The Intake Agent also uses the Get_Active_Services sheet tool, and the Pricing Agent uses '
+            'Get_Service_Price, Get_Travel_Fee and Get_Urgency_Fee.'
+        ),
+        'technical_explanation': (
+            'Every agent is an n8n AI Agent node on gpt-4o-mini with its own Structured Output Parser, so each '
+            'step hands the next one a fixed JSON object rather than free text. A status field moves the '
+            'request along: the Intake Agent returns ready, needs_clarification or needs_review; the Pricing '
+            'Agent returns ready_for_calculation or needs_review; the Code node marks a valid quote as priced; '
+            'and the Scheduling Agent returns ready_for_communication or needs_clarification. The two If nodes '
+            'route on these values.\n\n'
+            'The Google Sheets tools are how the agents look things up. Get_Active_Services reads the '
+            'Service_Prices sheet filtered to Active = Yes. Get_Service_Price filters the same sheet by Service '
+            "ID, with the ID chosen by the model through n8n's $fromAI(). Get_Travel_Fee and Get_Urgency_Fee "
+            'read the Travel_Fees and Urgency_Fees sheets; the prompt tells the agent to use the DEFAULT travel '
+            'row when no ZIP code matches.\n\n'
+            'Arithmetic is kept out of the language model. The Pricing Agent only retrieves the three '
+            'amounts. The Calculate Total Quote Code node checks that each one is a finite, non-negative '
+            'number and adds them, or marks the request needs_review with no total.\n\n'
+            "The prompts also guard against bad input. The Intake Agent copies the customer's description "
+            'exactly instead of rewriting it, treats customer text and catalog content as data rather than '
+            'instructions, and never invents services, IDs or prices. The Scheduling Agent receives the '
+            "current date and time in America/Chicago (from n8n's $now), so it never proposes a time in the past."
+        ),
+    },
+}
+
+
+# --- Earlier seeded values ----------------------------------------------------------
+# `seed_portfolio` replaces a field with its new seed text only while the field still
+# holds exactly what an earlier version of this file put there, or a standard
+# placeholder. Anything Carlos has written himself is never touched.
+
+PREVIOUS_SEED_VALUES = {
+    'n8n-agent-workflow': {
+        'title': 'n8n Agent Workflow',
+        'summary': 'An AI agent workflow built in n8n, a visual automation platform, self-hosted with Docker.',
+        'description': '',
+        'tech_tags': 'n8n, Agents',
+        'tools_used': (
+            'n8n 2.35.7 — visual workflow and AI agent builder\n'
+            'Docker Compose — runs n8n locally in a container, with a named volume that keeps '
+            'workflows between restarts\n'
+            '[Placeholder: Add the AI model, APIs, and other services the workflow connects to, one per line.]'
+        ),
+    },
+}
+
+STANDARD_PLACEHOLDERS = {
+    P_BUSINESS_PROBLEM, P_SOLUTION, P_TOOLS, P_FEATURES, P_CONTRIBUTION, P_CHALLENGE, P_LESSONS, P_VALUE,
+}
 
 
 # --- Professional and independent projects: unpublished drafts -------------------
@@ -304,9 +550,9 @@ SKILL_CATEGORIES = [
         'icon': 'cpu',
         'description': 'AI agents, language-model applications, and machine learning.',
         'skills': [
-            ('AI agents', ['n8n-agent-workflow', 'langchain-agent']),
+            ('AI agents', ['n8n-agent-workflow', 'langchain-agent', 'ace-handy-man-services']),
             ('LangChain', ['langchain-agent']),
-            ('n8n', ['n8n-agent-workflow']),
+            ('n8n', ['n8n-agent-workflow', 'ace-handy-man-services']),
             ('Google AI Studio', ['ai-studio-media']),
             ('Machine learning', ['machine-learning']),
         ],
@@ -321,8 +567,8 @@ SKILL_CATEGORIES = [
             ('Django', ['campus-skillswap']),
             ('SQL', ['campus-skillswap']),
             ('HTML and CSS', []),
-            ('JavaScript', []),
-            ('REST APIs', []),
+            ('JavaScript', ['n8n-agent-workflow', 'ace-handy-man-services']),
+            ('REST APIs', ['n8n-agent-workflow']),
             ('Git and GitHub', []),
         ],
     },

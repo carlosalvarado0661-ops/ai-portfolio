@@ -1,0 +1,30 @@
+{% comment %}
+  Static picture of an n8n workflow, drawn on the server from the workflow file
+  (positions from the n8n editor; see n8n.build_diagram). Main connections are solid
+  lines; AI sub-nodes (model, memory, tools, parser) connect with dashed lines.
+  Needs: diagram, workflow.
+{% endcomment %}
+<div class="wf-diagram-scroll" tabindex="0" aria-label="Static workflow diagram, scrollable">
+  <div class="wf-diagram" style="width:{{ diagram.width }}px;height:{{ diagram.height }}px" role="img"
+       aria-label="Diagram of the {{ workflow.data.name }} workflow with {{ workflow.summary.node_count }} nodes. The full list of nodes is below the diagram.">
+    <svg class="wf-edges" width="{{ diagram.width }}" height="{{ diagram.height }}" viewBox="0 0 {{ diagram.width }} {{ diagram.height }}" aria-hidden="true" focusable="false">
+      {% for edge in diagram.edges %}
+        <path d="{{ edge.d }}"{% if edge.dashed %} class="is-ai"{% endif %}/>
+        {% if edge.label %}<text x="{{ edge.lx }}" y="{{ edge.ly }}">{{ edge.label }}</text>{% endif %}
+      {% endfor %}
+    </svg>
+    {% for node in diagram.nodes %}
+      <div class="wf-node wf-node--{{ node.shape }} wf-kind--{{ node.kind }}" aria-hidden="true"
+           style="left:{{ node.left }}px;top:{{ node.top }}px;width:{{ node.width }}px;height:{{ node.height }}px">
+        <i class="bi bi-{{ node.icon }}"></i>
+        {% if node.shape == "agent" %}
+          <span class="wf-node-text"><strong>{{ node.name }}</strong><span>{{ node.kind_label }}</span></span>
+        {% endif %}
+      </div>
+      {% if node.shape != "agent" %}
+        <div class="wf-node-label" aria-hidden="true"
+             style="left:{{ node.label_left }}px;top:{{ node.label_top }}px;width:{{ node.label_width }}px">{{ node.name }}</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

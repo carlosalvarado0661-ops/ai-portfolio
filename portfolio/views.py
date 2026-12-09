@@ -10,13 +10,14 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.cache import cache
 from django.core.mail import EmailMessage, mailers
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 
+from . import ratelimit
 from .forms import ContactForm
 from .models import Experience, Profile, Project, Skill, SkillCategory
+from .workflow_views import workflow_context
 
 logger = logging.getLogger(__name__)
 
@@ -94,8 +95,21 @@ def project_detail(request, slug):
         {'id': 'links', 'title': 'GitHub & Demo', 'kind': 'links'},
     ]
 
+    # Projects built in n8n add their workflow right after "Tools Used".
+    workflow = workflow_context(project)
+    if workflow:
+        showcase = workflow['showcase']
+        extra = [
+            {'id': 'architecture', 'title': 'Workflow Architecture', 'kind': 'workflow', 'text': showcase.architecture},
+            {'id': 'technical', 'title': 'Technical Explanation', 'kind': 'text', 'text': showcase.technical_explanation},
+        ]
+        if showcase.live_demo:
+            extra.append({'id': 'live-demo', 'title': 'Live Demo', 'kind': 'demo'})
+        sections[3:3] = extra
+
     context = {
         'project': project,
+        'workflow': workflow,
         'sections': sections,
         'images': project.images.all(),
         'skills': project.skills.filter(is_visible=True),
@@ -127,20 +141,15 @@ RATE_WINDOW_SECONDS = 60 * 60
 
 
 def _rate_key(request):
-    return f"contact-rate:{request.META.get('REMOTE_ADDR', 'unknown')}"
+    return f"contact:{request.META.get('REMOTE_ADDR', 'unknown')}"
 
 
 def _is_rate_limited(request):
-    return cache.get(_rate_key(request), 0) >= settings.CONTACT_RATE_LIMIT
+    return ratelimit.is_limited(_rate_key(request), settings.CONTACT_RATE_LIMIT, RATE_WINDOW_SECONDS)
 
 
 def _count_submission(request):
-    key = _rate_key(request)
-    cache.add(key, 0, RATE_WINDOW_SECONDS)
-    try:
-        cache.incr(key)
-    except ValueError:  # expired between add() and incr()
-        cache.set(key, 1, RATE_WINDOW_SECONDS)
+    ratelimit.count(_rate_key(request), RATE_WINDOW_SECONDS)
 
 
 def _notify_owner(message):

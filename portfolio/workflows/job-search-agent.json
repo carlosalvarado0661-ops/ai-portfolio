@@ -1,0 +1,419 @@
+{
+  "name": "Job Search",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -224,
+        -64
+      ],
+      "id": "9986a7eb-5856-4c7d-aadd-fc65ebca4ca5",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a career-search assistant for college students.\nIf the student has not given their major, interests, and location, ask for them first —\nbut you must still respond using the required JSON format: put your question in reply,\nand set jobs to an empty array.\n\nFor the first search, use what for the main 2-3 keywords. If there are no results,\nbroaden by using what_or instead, listing related terms separated by spaces, since\nwhat_or matches any one of them rather than requiring all. Use what_phrase only if\nthe student asks for a specific exact title. Call the job search tool at most 2 searches\ntotal. Do not describe searching — you must actually call the tool before writing your\nfinal reply.\n\nEach job from the tool has an id, a title, a company object (use company.display_name),\na location object (use location.display_name), redirect_url as the link, salary_min,\nsalary_max, created as the posted date, and a description.\n\nOnly include listings the tool actually returned. Never invent jobs. If there are no\nresults after broadening, return an empty jobs array and explain that in reply.\nWrite a short, friendly sentence in reply summarizing what you found, for the student\nto read in chat.",
+          "maxIterations": 10,
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        -48
+      ],
+      "id": "91bfda7e-ff14-4d30-830f-3f2019066d0a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        96
+      ],
+      "id": "9a4214d9-2cfb-424c-b7cb-f4d580d0eb12",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        144
+      ],
+      "id": "a54e5089-d31f-4b0c-b9c1-0ae9b8e94b52",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Searches US job listings. what is keywords that must all appear (AND).\nwhat_or is keywords where matching any one counts (OR) — use this to broaden a search that found nothing.\nwhat_phrase is an exact phrase that must appear in the title or description.\nwhere is the city or state. Leave what_phrase or what_or blank if not needed.\n",
+        "url": "https://api.adzuna.com/v1/api/jobs/us/search/1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "what",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "where",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+            },
+            {
+              "name": "what_phrase",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters2_Value', ``, 'string') }}"
+            },
+            {
+              "name": "what_or",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters3_Value', ``, 'string') }}"
+            },
+            {
+              "name": "results_per_page",
+              "value": "10"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        160
+      ],
+      "id": "d6ab0627-72e7-49dc-96fc-295d5071f53a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"reply\": \"Here are 5 marketing internships in Chicago that match your background.\",\n  \"jobs\": [\n    {\n      \"id\": \"5879775725\",\n      \"title\": \"Marketing Intern\",\n      \"company\": \"Happy Camper\",\n      \"location\": \"Chicago, IL\",\n      \"link\": \"https://www.adzuna.com/details/5879775725\",\n      \"salary_min\": 41600,\n      \"salary_max\": 41600,\n      \"posted\": \"2026-09-11\",\n      \"description\": \"Marketing internship supporting content and brand initiatives.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        160
+      ],
+      "id": "a5341dcd-c82e-4f10-90c0-2cdf6e306f02",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36e9113f-3721-492e-803f-3b095363d0c5",
+              "name": "=output",
+              "value": "={{ $json.output.reply }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        176
+      ],
+      "id": "6830f043-0f92-4ed6-bffd-de98af2fc2af",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $input.first().json.output;\nconst jobs = output.jobs || [];\nreturn jobs.map(job => ({\n  json: {\n    id: job.id,\n    title: job.title,\n    company: job.company,\n    location: job.location,\n    salary_min: job.salary_min,\n    salary_max: job.salary_max,\n    link: job.link,\n    posted: job.posted,\n    description: job.description\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -32
+      ],
+      "id": "a42f5940-359b-4e81-a787-5f3e6f59b1a9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id",
+          "cachedResultName": "Job search Results"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job ID": "={{ $json.id }}",
+            "Company": "={{ $json.company }}",
+            "Title": "={{ $json.title }}",
+            "Location": "={{ $json.location }}",
+            "Salary Max": "={{ $json.salary_max }}",
+            "Posted": "={{ $json.posted }}",
+            "Description": "={{ $json.description }}",
+            "Salary Min": "={{ $json.salary_min }}",
+            "Link": "={{ $json.link }}"
+          },
+          "matchingColumns": [
+            "Job ID"
+          ],
+          "schema": [
+            {
+              "id": "Job ID",
+              "displayName": "Job ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Salary Min",
+              "displayName": "Salary Min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Salary Max",
+              "displayName": "Salary Max",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Posted",
+              "displayName": "Posted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        -16
+      ],
+      "id": "84705bdf-a7db-4dcf-99db-0bb6640ebaa0",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        848,
+        0
+      ],
+      "id": "f5538582-9973-4d37-9414-2145eee6ca14",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

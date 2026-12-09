@@ -1675,3 +1675,715 @@ a.tag:hover {
     transform: none;
   }
 }
+
+/* --- 19. n8n workflows: viewer, diagram, live demo ----------------------- */
+/* Viewer (partials/_workflow_viewer.html) */
+.wf-viewer {
+  /* As tall as the static diagram (set on the element), within 460-640px. */
+  --wf-stage-height: clamp(460px, var(--wf-diagram-height, 560px), 640px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  overflow: hidden;
+}
+
+@media (max-width: 575.98px) {
+  .wf-viewer {
+    --wf-stage-height: 440px;
+  }
+}
+
+.wf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+
+.wf-modes,
+.wf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wf-title {
+  margin-left: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wf-mode,
+.wf-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.wf-mode:hover,
+.wf-action:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.wf-mode.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.wf-stage {
+  position: relative;
+  height: var(--wf-stage-height);
+}
+
+.wf-static,
+.wf-interactive {
+  position: absolute;
+  inset: 0;
+}
+
+.wf-static {
+  overflow: auto;
+  background: var(--bg-alt);
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* The interactive layer stays in the layout while loading (the component only
+   loads when it is on screen) but is invisible until n8n reports it is ready.
+   1% opacity, not 0: Chrome skips painting a fully transparent cross-origin
+   frame, which left the canvas gray for a second after it was revealed. */
+.wf-interactive {
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+.wf-viewer[data-state="static"] .wf-interactive {
+  visibility: hidden;
+}
+
+.wf-viewer[data-state="interactive"] .wf-interactive {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.25s ease;
+}
+
+.wf-viewer[data-state="interactive"] .wf-static {
+  visibility: hidden;
+}
+
+.wf-interactive n8n-demo {
+  display: block;
+  height: 100%;
+  --n8n-workflow-min-height: var(--wf-stage-height);
+  --n8n-frame-background-color: #fff;
+}
+
+.wf-status {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  z-index: 2;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.4rem 0.85rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.wf-hint {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.wf-screenshot {
+  display: block;
+  max-width: none;
+  height: 100%;
+}
+
+/* Full screen (Fullscreen API) and the full-page viewer */
+.wf-viewer.is-fullscreen,
+.wf-viewer:fullscreen {
+  --wf-stage-height: calc(100vh - 58px);
+  border: 0;
+  border-radius: 0;
+}
+
+.wf-viewer.is-fullscreen .wf-hint {
+  display: none;
+}
+
+.wf-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 1rem var(--gutter) 1.5rem;
+}
+
+.wf-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.wf-page-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.wf-page-title span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.wf-viewer.is-fullpage {
+  --wf-stage-height: calc(100vh - 170px);
+  flex: 1;
+}
+
+/* Static diagram (partials/_workflow_diagram.html) */
+.wf-diagram-scroll {
+  min-width: 100%;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.wf-diagram-scroll:focus-visible {
+  outline: 3px solid var(--bs-focus-ring-color);
+  outline-offset: -3px;
+}
+
+.wf-diagram {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+
+.wf-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.wf-edges path {
+  fill: none;
+  stroke: #8a978f;
+  stroke-width: 2;
+}
+
+.wf-edges path.is-ai {
+  stroke: #a9b5ad;
+  stroke-dasharray: 5 5;
+}
+
+.wf-edges text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--muted);
+}
+
+.wf-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--green);
+  box-shadow: var(--shadow-sm);
+}
+
+.wf-node > .bi {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.wf-node--sub {
+  border-radius: 50%;
+}
+
+.wf-node--sub > .bi {
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.wf-node--agent {
+  justify-content: flex-start;
+  padding: 0 0.9rem;
+  border-color: var(--green);
+  background: var(--green-tint);
+}
+
+.wf-node-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.wf-node-text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--text);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.wf-node-text span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Triggers start the flow: rounded on the left, like the n8n editor. */
+.wf-kind--trigger {
+  border-radius: 36px 14px 14px 36px;
+  color: #8a5a00;
+}
+
+.wf-kind--logic {
+  color: #3f4b44;
+}
+
+.wf-kind--end {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.wf-node-label {
+  position: absolute;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Node list under the viewer (text alternative to the diagram) */
+.wf-node-list {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.wf-node-list summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.wf-node-list ol {
+  margin: 0.75rem 0 0;
+  padding-left: 1.4rem;
+}
+
+.wf-node-list li {
+  margin-bottom: 0.3rem;
+}
+
+.wf-node-list li.is-sub {
+  margin-left: 1.25rem;
+  list-style-type: circle;
+}
+
+.wf-node-list li span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.wf-node-list li span::before {
+  content: " — ";
+}
+
+/* Live demo chat (partials/_job_search_demo.html) */
+.demo-chat {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.demo-chat-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+
+.demo-chat-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.demo-chat-title strong {
+  display: block;
+  line-height: 1.2;
+}
+
+.demo-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.demo-badge.is-live {
+  background: var(--green-tint);
+  color: var(--green);
+}
+
+.demo-badge.is-demo {
+  background: #fff4dc;
+  color: #6b4700;
+}
+
+.demo-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #2f9e5d;
+}
+
+.demo-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.demo-reset:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.demo-notice {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f3dfae;
+  background: #fffaf0;
+  font-size: 0.9rem;
+  color: #5c4400;
+}
+
+.demo-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 460px;
+  padding: 1rem;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 575.98px) {
+  .demo-log {
+    height: 400px;
+    padding: 0.75rem;
+  }
+}
+
+.demo-msg {
+  max-width: 85%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.demo-msg p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.demo-msg.is-agent {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+
+.demo-msg.is-user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--green);
+  color: #fff;
+}
+
+.demo-msg.is-error {
+  border-color: #f1c6c6;
+  background: #fdf3f3;
+  color: #8a1f1f;
+}
+
+.demo-msg-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b4700;
+}
+
+.demo-typing {
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.2rem 0;
+}
+
+.demo-typing span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: demo-typing 1.2s infinite ease-in-out;
+}
+
+.demo-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.demo-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes demo-typing {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.demo-turns {
+  align-self: center;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.demo-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.demo-examples-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.demo-example {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.82rem;
+  color: var(--text);
+  text-align: left;
+}
+
+.demo-example:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--green-tint);
+  color: var(--green);
+}
+
+.demo-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.demo-form .form-control {
+  border-color: var(--border-strong);
+}
+
+.demo-form .form-control:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.demo-send {
+  flex: none;
+  width: 3rem;
+}
+
+.demo-error {
+  margin: 0 1rem 0.5rem;
+  font-size: 0.875rem;
+  color: #8a1f1f;
+}
+
+.demo-footnote {
+  margin: 0;
+  padding: 0 1rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.demo-chat.is-busy .demo-example,
+.demo-chat.is-busy .demo-reset {
+  opacity: 0.6;
+}
+
+/* Job cards */
+.job-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+  .job-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.job-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.job-card.is-sample {
+  border-style: dashed;
+  border-color: #e3c77d;
+}
+
+.job-sample-badge {
+  align-self: flex-start;
+  margin-bottom: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #fff4dc;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b4700;
+}
+
+.job-title {
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.job-facts {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.job-facts .bi {
+  color: var(--green);
+}
+
+.job-facts .is-muted {
+  color: var(--muted);
+}
+
+.job-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.job-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.job-posted,
+.job-nolink {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.job-apply {
+  --bs-btn-padding-y: 0.3rem;
+  --bs-btn-padding-x: 0.7rem;
+  --bs-btn-font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-log {
+    scroll-behavior: auto;
+  }
+}

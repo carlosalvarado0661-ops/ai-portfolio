@@ -8,8 +8,15 @@ Creates the portfolio's starting content. Safe to run any number of times
     left exactly as it is, even after its title or slug was changed (projects are
     matched on a hidden seed_key). They are required by the assignment, so a deleted
     one comes back on the next deploy: unpublish a project instead of deleting it.
+  * Other course projects (the ACE Handy Man midterm) are created published and
+    listed after the six required ones.
   * Four professional / independent projects are created as unpublished drafts
     (visitors never see them) for Carlos to complete and publish.
+  * A field of an existing seeded project gets newer seed text only while it still
+    holds exactly what an earlier seed put there (seed_data.PREVIOUS_SEED_VALUES)
+    or a standard "[Placeholder ...]" prompt. Text written in the admin is never touched.
+  * Projects built in n8n get their workflow (viewer, download, live demo) if they
+    have none. A new project is also linked to the existing skills that list it.
   * The Profile is filled in only while all of its "about" texts are still blank.
   * Skills and timeline entries are created only while those tables are empty, so
     deleting a suggested skill does not bring it back.
@@ -21,7 +28,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from portfolio import seed_data
-from portfolio.models import Experience, Profile, Project, Skill, SkillCategory
+from portfolio.models import Experience, Profile, Project, Skill, SkillCategory, WorkflowShowcase, is_placeholder
 
 
 class Command(BaseCommand):
@@ -29,14 +36,18 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        self.updated_fields = 0
         projects = self.seed_projects(seed_data.COURSE_PROJECTS)
+        projects += self.seed_projects(seed_data.ADDITIONAL_COURSE_PROJECTS)
         projects += self.seed_projects(seed_data.DRAFT_PROJECTS, published=False)
+        workflows = self.seed_workflows()
         profile_fields = self.seed_profile()
         skills = self.seed_skills()
         experience = self.seed_experience()
 
         self.stdout.write(self.style.SUCCESS(
-            f'Seed complete: {projects} project(s) created, {profile_fields} profile field(s) filled, '
+            f'Seed complete: {projects} project(s) created, {self.updated_fields} untouched project field(s) '
+            f'updated, {workflows} workflow(s) added, {profile_fields} profile field(s) filled, '
             f'{skills} skill(s) created, {experience} timeline entr{"y" if experience == 1 else "ies"} created.'
         ))
 
@@ -45,7 +56,9 @@ class Command(BaseCommand):
         for data in projects:
             data = dict(data)
             key = data['slug']
-            if Project.objects.filter(seed_key=key).exists():
+            existing = Project.objects.filter(seed_key=key).first()
+            if existing:
+                self.updated_fields += self.update_untouched_fields(existing, data)
                 continue
             if Project.objects.filter(slug=key).exists():
                 # Made by hand (or before seed_key existed): adopt it, change nothing else.
@@ -54,8 +67,48 @@ class Command(BaseCommand):
             data.setdefault('project_type', Project.ProjectType.COURSE)
             data.setdefault('is_published', published)
             data.setdefault('needs_review', needs_review)
-            Project.objects.create(seed_key=key, **data)
+            project = Project.objects.create(seed_key=key, **data)
+            self.link_existing_skills(project)
             created += 1
+        return created
+
+    def update_untouched_fields(self, project, data):
+        """Give a seeded project newer seed text, but only in fields nobody has edited."""
+        previous = seed_data.PREVIOUS_SEED_VALUES.get(project.seed_key, {})
+        changed = []
+        for field, new_value in data.items():
+            if field == 'slug':
+                continue
+            current = getattr(project, field)
+            if current == new_value:
+                continue
+            was_seeded = field in previous and current == previous[field]
+            is_old_placeholder = (
+                isinstance(current, str) and current in seed_data.STANDARD_PLACEHOLDERS
+                and not is_placeholder(new_value)
+            )
+            if was_seeded or is_old_placeholder:
+                setattr(project, field, new_value)
+                changed.append(field)
+        if changed:
+            project.save(update_fields=changed + ['updated_at'])
+        return len(changed)
+
+    def link_existing_skills(self, project):
+        """Add a newly created project to the skills that list it (skills are only seeded once)."""
+        for group in seed_data.SKILL_CATEGORIES:
+            for name, slugs in group['skills']:
+                if project.seed_key in slugs:
+                    for skill in Skill.objects.filter(name=name, category__slug=group['slug']):
+                        skill.projects.add(project)
+
+    def seed_workflows(self):
+        created = 0
+        for key, data in seed_data.WORKFLOW_SHOWCASES.items():
+            project = Project.objects.filter(seed_key=key).first()
+            if project and not WorkflowShowcase.objects.filter(project=project).exists():
+                WorkflowShowcase.objects.create(project=project, **data)
+                created += 1
         return created
 
     def seed_profile(self):

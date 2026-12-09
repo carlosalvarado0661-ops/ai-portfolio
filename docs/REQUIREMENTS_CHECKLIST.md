@@ -20,8 +20,8 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 
 | Requirement | Status | Where |
 |---|---|---|
-| Models | ✅ | `portfolio/models.py`: Project, ProjectImage, Profile, SkillCategory, Skill, Experience, ContactMessage |
-| Views | ✅ | `portfolio/views.py`: one function per page |
+| Models | ✅ | `portfolio/models.py`: Project, ProjectImage, Profile, SkillCategory, Skill, Experience, ContactMessage, WorkflowShowcase |
+| Views | ✅ | `portfolio/views.py`: one function per page; `portfolio/workflow_views.py`: workflow page, JSON download, demo chat |
 | Templates | ✅ | `templates/base.html` (inheritance), page templates, reusable partials in `portfolio/templates/portfolio/partials/` |
 | Authentication where appropriate | ✅ | `accounts/` staff sign-in and sign-out; drafts visible only to staff; "Edit in admin" shortcuts; Django admin login; no public registration |
 
@@ -30,15 +30,17 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 | Project | Status | Detail page |
 |---|---|---|
 | Chatbot Project | ✅ ✍️ | `/projects/ai-chatbot/` |
-| n8n Agent Workflow Project | ✅ ✍️ | `/projects/n8n-agent-workflow/` |
+| n8n Agent Workflow Project (the n8n Job Search Agent) | ✅ ✍️ | `/projects/n8n-agent-workflow/`: also has the interactive workflow viewer, the sanitized JSON download and the demo chat |
 | LangChain Agent Project | ✅ ✍️ | `/projects/langchain-agent/` |
 | Google AI Studio Media Project | ✅ ✍️ | `/projects/ai-studio-media/` |
 | Machine Learning Project (scikit-learn) | ✅ ✍️ | `/projects/machine-learning/` |
 | Campus SkillSwap Django Project | ✅ ✍️ | `/projects/campus-skillswap/` |
 
-All six are created by `python manage.py seed_portfolio` and are published.
+All six are created by `python manage.py seed_portfolio` and are published. They are listed first on the Projects page.
 
-✍️ marks the parts that need Carlos's input. Tools, features and the solution overview of the LangChain, Machine Learning and n8n projects were filled in from their source code. Every other field is a clearly marked placeholder for Carlos to write.
+A seventh course project, the **ACE Handy Man Multi-Agent Workflow** (the AI course midterm, `/projects/ace-handy-man-services/`), is listed after the six required ones, with its own workflow viewer and JSON download. Both n8n projects are in the **AI & Automation** category.
+
+✍️ marks the parts that need Carlos's input. Tools, features and the solution overview of the LangChain, Machine Learning and n8n projects were filled in from their source code and workflow files. Every other field is a clearly marked placeholder for Carlos to write.
 
 ## Project detail page structure
 
@@ -55,7 +57,7 @@ All six are created by `python manage.py seed_portfolio` and are published.
 | 9 | Screenshot or visual | ✅ ✍️ | Header image and section 08 gallery (line illustration until a screenshot is uploaded) | `cover_image`, `ProjectImage` |
 | 10 | GitHub or demo link (if available) | ✅ ✍️ | Header buttons and section 10 | `github_url`, `demo_url` |
 
-The page also includes a solution overview (section 02) and business value (section 09), a breadcrumb, a project-facts sidebar, and previous / next navigation.
+The page also includes a solution overview (section 02) and business value (section 09), a breadcrumb, a project-facts sidebar, and previous / next navigation. The two n8n projects add *Workflow Architecture* (with the interactive viewer and a list of every node) and *Technical Explanation*, and the Job Search Agent adds a *Live Demo* section, so their section numbers shift.
 
 ## Database requirements
 
@@ -82,7 +84,7 @@ The page also includes a solution overview (section 02) and business value (sect
 | Easy to navigate | ✅ | Sticky navigation with active-page marker, mobile menu, breadcrumbs, previous / next, footer links |
 | Clearly present information | ✅ | Numbered case-study sections, on-page index, consistent cards |
 | Visual elements | ✅ ✍️ | Cover banner, profile photo, project illustrations and screenshots (upload real screenshots and the headshot) |
-| Responsive | ✅ | Checked at 1600, 768 and 390 px wide |
+| Responsive | ✅ | Checked at 1600, 768 and 390 px wide, including the workflow viewer, the demo chat and its job cards |
 
 ## Submission
 
@@ -99,19 +101,32 @@ The following four projects exist as **unpublished drafts**, so visitors never s
 
 GIGO Sports' problem statement and features come from its own README and brief. Complete each draft in the admin, then tick *published* to list it under "Professional & Independent Projects".
 
+## n8n workflow showcase
+
+| Request | Status | Where |
+|---|---|---|
+| Interactive, read-only workflow viewer with zoom, pan and full screen; no account needed | ✅ | n8n's official `<n8n-demo>` component, loaded only when the viewer scrolls into view, checked with a subresource-integrity hash |
+| Fallback if the viewer fails | ✅ | Static diagram drawn from the same workflow file, plus an optional uploaded screenshot |
+| Sanitized copies for public display; originals git-ignored | ✅ | `portfolio/workflows/`, `manage.py sanitize_workflow`, `.gitignore` → `n8n_workflows/` |
+| Sanitized JSON download | ✅ | `/projects/<slug>/workflow.json`, re-checked for leaks on every request |
+| Live Job Search Agent chat | ✅ ⏳ | Works now in clearly labelled demonstration mode. Goes live once the n8n Cloud demo workflow is set up (`docs/N8N_LIVE_DEMO.md`). No purchase made. |
+| Credentials and endpoint kept server-side; rate limits and validation | ✅ | `job_search_demo.py`, `workflow_views.py`, `ratelimit.py` |
+| Personal Google Sheets and private n8n protected | ✅ | The demo uses a separate workflow (`docs/n8n/job-search-demo-workflow.json`) with no Google Sheets node, behind a secret header |
+
 ## Before the mock interview: content to add in `/admin/`
 
 1. **Profile:** upload the headshot and résumé PDF; add your LinkedIn URL and public email; write the short bio, introduction, entrepreneurial interests and approach.
-2. **Each of the six projects:** replace every `[Placeholder …]` text, upload a cover screenshot (and more in the screenshot table), add GitHub or demo links, then untick *needs review*.
+2. **Each course project (the six required ones and ACE Handy Man):** replace every `[Placeholder …]` text, upload a cover screenshot (and more in the screenshot table), add GitHub or demo links, then untick *needs review*. For the two n8n projects, the role, challenge and lessons sections still need your words.
 3. **Timeline:** fill in role, dates and bullets for Kumho Tire Mexico, Fundación Kinal and MIZPA S.A. / Vital Car Service, then tick *published*. Add certifications if you have any.
 4. **Skills:** review the suggested list and delete or add skills as needed.
+5. **Optional, about a week before:** turn on the live Job Search Agent demo with the n8n Cloud trial (`docs/N8N_LIVE_DEMO.md`).
 
 ## Verification run
 
 - `manage.py check`: no issues
 - `manage.py check --deploy` with the production settings: no issues (three checks silenced on purpose, as explained in `settings.py`)
 - `manage.py makemigrations --check`: no missing migrations
-- `manage.py test`: 53 tests pass
+- `manage.py test`: 109 tests pass
 - `collectstatic` with WhiteNoise's manifest storage: succeeds
 - Production-mode smoke test:
   - HTTP redirects to HTTPS
@@ -119,3 +134,9 @@ GIGO Sports' problem statement and features come from its own README and brief. 
   - the styled 404 page works
   - the résumé PDF is served and embeddable
   - the contact form stores messages
+- n8n showcase (8 December 2026):
+  - the interactive viewer opens both workflows; the static fallback appears when the component's CDN is blocked or its integrity hash does not match
+  - the full-page workflow view works
+  - demonstration-mode chat: example prompts, labelled sample cards and *New conversation* work at 1600, 768 and 390 px
+  - live mode tested end to end against a local stand-in for the n8n webhook: the secret header is sent, the URL and secret never reach the page, HTML and unsafe links are removed, redirects are refused, and a wrong secret shows a friendly error
+  - both public JSON downloads pass the leak check

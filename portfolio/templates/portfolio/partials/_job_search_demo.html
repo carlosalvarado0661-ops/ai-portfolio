@@ -1,0 +1,67 @@
+{% comment %}
+  Chat with the Job Search Agent. The browser only talks to this site
+  (workflow_views.demo_chat), which forwards the message to n8n on the server.
+  Needs: project, workflow. Behaviour: portfolio/static/portfolio/js/job-search-demo.js
+{% endcomment %}
+{% with live=workflow.demo_live %}
+<div class="demo-chat" data-demo-chat data-mode="{% if live %}live{% else %}demo{% endif %}"
+     data-chat-url="{% url 'portfolio:demo_chat' project.slug %}"
+     data-reset-url="{% url 'portfolio:demo_reset' project.slug %}">
+  <div class="demo-chat-header">
+    <div class="demo-chat-title">
+      <span class="demo-avatar" aria-hidden="true"><i class="bi bi-robot"></i></span>
+      <div>
+        <strong>Job Search Agent</strong>
+        {% if live %}
+          <span class="demo-badge is-live"><span class="demo-dot" aria-hidden="true"></span> Live · n8n + Adzuna</span>
+        {% else %}
+          <span class="demo-badge is-demo">Demonstration mode</span>
+        {% endif %}
+      </div>
+    </div>
+    <button type="button" class="demo-reset" data-demo-reset>
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> New conversation
+    </button>
+  </div>
+
+  {% if not live %}
+    <p class="demo-notice" role="note">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <span><strong>Demonstration mode.</strong> The live agent is not connected yet, so replies are sample
+      results that show the format. They are not real job listings.</span>
+    </p>
+  {% endif %}
+
+  <div class="demo-log" data-demo-log role="log" aria-live="polite" aria-label="Conversation with the Job Search Agent">
+    <div class="demo-msg is-agent">
+      <p>Hi! Tell me your major, the kind of work you're interested in, and where you'd like to work. I'll search current US job listings and show what I find.</p>
+    </div>
+  </div>
+
+  <div class="demo-examples" data-demo-examples>
+    <span class="demo-examples-label">Try an example:</span>
+    <button type="button" class="demo-example" data-demo-example>I'm a Finance major interested in financial analyst internships in Dallas, TX.</button>
+    <button type="button" class="demo-example" data-demo-example>MIS student looking for business analyst or data analytics roles in Houston, TX.</button>
+    <button type="button" class="demo-example" data-demo-example>Computer Science major, interested in software engineering internships in Austin, TX.</button>
+  </div>
+
+  <form class="demo-form" data-demo-form novalidate>
+    {% csrf_token %}
+    <label class="visually-hidden" for="demo-input-{{ project.slug }}">Your message to the Job Search Agent</label>
+    <input id="demo-input-{{ project.slug }}" class="form-control" name="message" type="text"
+           maxlength="{{ workflow.demo_max_chars }}" autocomplete="off" required data-demo-input
+           placeholder="Your major, interests and preferred location">
+    <button class="btn btn-brand demo-send" type="submit" data-demo-send>
+      <i class="bi bi-send" aria-hidden="true"></i><span class="visually-hidden">Send</span>
+    </button>
+  </form>
+  <p class="demo-error" data-demo-error role="alert" hidden></p>
+
+  <p class="demo-footnote">
+    {% if live %}Your messages{% else %}In live mode, messages{% endif %} go to my n8n workflow, which uses OpenAI
+    and the Adzuna job search API. Please don't include personal information. Each visitor can send a limited
+    number of messages per hour.
+  </p>
+  <noscript><p class="demo-error">The live demo needs JavaScript.</p></noscript>
+</div>
+{% endwith %}
