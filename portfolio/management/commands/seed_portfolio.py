@@ -8,13 +8,17 @@ Creates the portfolio's starting content. Safe to run any number of times
     left exactly as it is, even after its title or slug was changed (projects are
     matched on a hidden seed_key). They are required by the assignment, so a deleted
     one comes back on the next deploy: unpublish a project instead of deleting it.
-  * Other course projects (the ACE Handy Man midterm) are created published and
-    listed after the six required ones.
-  * Four professional / independent projects are created as unpublished drafts
-    (visitors never see them) for Carlos to complete and publish.
+  * Other course projects (the ACE Handy Man midterm, Learning Log) are created
+    published and listed after the six required ones.
+  * Independent projects Carlos asked to list (GIGO Sports) are created published.
+  * Three professional projects are created as unpublished drafts (visitors never
+    see them) for Carlos to complete and publish.
   * A field of an existing seeded project gets newer seed text only while it still
     holds exactly what an earlier seed put there (seed_data.PREVIOUS_SEED_VALUES)
     or a standard "[Placeholder ...]" prompt. Text written in the admin is never touched.
+  * GIGO Sports and Learning Log get a screenshot of their live site as cover image
+    while they have neither a cover image nor alt text, so a cover replaced or cleared
+    in the admin is not brought back.
   * Projects built in n8n get their workflow (viewer, download, live demo) if they
     have none. A new project is also linked to the existing skills that list it.
   * The Profile is filled in only while all of its "about" texts are still blank.
@@ -24,11 +28,17 @@ Creates the portfolio's starting content. Safe to run any number of times
 The content itself lives in portfolio/seed_data.py.
 """
 
+from pathlib import Path
+
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from portfolio import seed_data
 from portfolio.models import Experience, Profile, Project, Skill, SkillCategory, WorkflowShowcase, is_placeholder
+
+SEED_COVERS_DIR = Path(seed_data.__file__).resolve().parent / 'seed_media' / 'covers'
 
 
 class Command(BaseCommand):
@@ -39,15 +49,17 @@ class Command(BaseCommand):
         self.updated_fields = 0
         projects = self.seed_projects(seed_data.COURSE_PROJECTS)
         projects += self.seed_projects(seed_data.ADDITIONAL_COURSE_PROJECTS)
+        projects += self.seed_projects(seed_data.INDEPENDENT_PROJECTS)
         projects += self.seed_projects(seed_data.DRAFT_PROJECTS, published=False)
         workflows = self.seed_workflows()
+        covers = self.seed_covers()
         profile_fields = self.seed_profile()
         skills = self.seed_skills()
         experience = self.seed_experience()
 
         self.stdout.write(self.style.SUCCESS(
             f'Seed complete: {projects} project(s) created, {self.updated_fields} untouched project field(s) '
-            f'updated, {workflows} workflow(s) added, {profile_fields} profile field(s) filled, '
+            f'updated, {workflows} workflow(s) added, {covers} cover image(s) added, {profile_fields} profile field(s) filled, '
             f'{skills} skill(s) created, {experience} timeline entr{"y" if experience == 1 else "ies"} created.'
         ))
 
@@ -110,6 +122,22 @@ class Command(BaseCommand):
                 WorkflowShowcase.objects.create(project=project, **data)
                 created += 1
         return created
+
+    def seed_covers(self):
+        added = 0
+        for key, (filename, alt) in seed_data.COVER_IMAGES.items():
+            project = Project.objects.filter(seed_key=key).first()
+            if not project or project.cover_image or project.cover_image_alt:
+                continue
+            name = f'projects/covers/{filename}'
+            if not default_storage.exists(name):  # reuse the file after a database reset
+                with open(SEED_COVERS_DIR / filename, 'rb') as source:
+                    name = default_storage.save(name, File(source))
+            project.cover_image.name = name
+            project.cover_image_alt = alt
+            project.save(update_fields=['cover_image', 'cover_image_alt', 'updated_at'])
+            added += 1
+        return added
 
     def seed_profile(self):
         profile = Profile.load()

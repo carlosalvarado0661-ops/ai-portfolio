@@ -49,7 +49,7 @@ portfolio/             the portfolio app
   context_processors.py  profile + navigation available to every template
   templates/portfolio/   one template per page, plus partials/ (cards, banner, timeline…)
   static/portfolio/      site.css, favicon, placeholder avatar, js/ (workflow viewer, demo chat)
-  tests/               109 tests: models, pages, contact form, seed command, admin, n8n workflows, demo chat
+  tests/               115 tests: models, pages, contact form, seed command, admin, n8n workflows, demo chat
 accounts/              staff sign-in and sign-out (no public registration)
 templates/             base layout, nav, footer, SEO tags, error pages (404, 403, 500)
 docs/                  requirements checklist, live-demo setup (N8N_LIVE_DEMO.md), n8n/ demo workflow

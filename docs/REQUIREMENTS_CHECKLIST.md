@@ -38,7 +38,7 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 
 All six are created by `python manage.py seed_portfolio` and are published. They are listed first on the Projects page.
 
-A seventh course project, the **ACE Handy Man Multi-Agent Workflow** (the AI course midterm, `/projects/ace-handy-man-services/`), is listed after the six required ones, with its own workflow viewer and JSON download. Both n8n projects are in the **AI & Automation** category.
+A seventh course project, the **ACE Handy Man Multi-Agent Workflow** (the AI course midterm, `/projects/ace-handy-man-services/`), is listed after the six required ones, with its own workflow viewer and JSON download. Both n8n projects are in the **AI & Automation** category. An eighth, **Learning Log** (`/projects/learning-log/`), links to its live Render site; its GitHub repository is private, so the page has no GitHub link.
 
 ✍️ marks the parts that need Carlos's input. Tools, features and the solution overview of the LangChain, Machine Learning and n8n projects were filled in from their source code and workflow files. Every other field is a clearly marked placeholder for Carlos to write.
 
@@ -95,11 +95,12 @@ The page also includes a solution overview (section 02) and business value (sect
 
 ## Beyond the assignment (optional)
 
-The following four projects exist as **unpublished drafts**, so visitors never see them:
-- Fundación Kinal: RFID Attendance System, AI Meeting Intelligence (FastAPI, Ollama, Docker), Library Management System (microservices, REST APIs)
-- GIGO Sports (independent)
+**GIGO Sports** (independent, `/projects/gigo-sports/`) is published under "Professional & Independent Projects", with links to its live Render site and its GitHub repository. Its content comes from its own README, brief, code and git history. GIGO Sports and Learning Log use screenshots of their own live sites as cover images (taken 2026-12-08, stored in `portfolio/seed_media/covers/` and attached by `seed_portfolio`). Their role, challenge and lessons sections were drafted from the code and commit history: Carlos should read and adjust them, then untick *needs review*. The GitHub repository is private, so make it public (or remove the link in the admin) before the interview: visitors see a 404 page until then.
 
-GIGO Sports' problem statement and features come from its own README and brief. Complete each draft in the admin, then tick *published* to list it under "Professional & Independent Projects".
+The following three projects exist as **unpublished drafts**, so visitors never see them:
+- Fundación Kinal: RFID Attendance System, AI Meeting Intelligence (FastAPI, Ollama, Docker), Library Management System (microservices, REST APIs)
+
+Complete each draft in the admin, then tick *published* to list it under "Professional & Independent Projects".
 
 ## n8n workflow showcase
 
@@ -126,7 +127,7 @@ GIGO Sports' problem statement and features come from its own README and brief. 
 - `manage.py check`: no issues
 - `manage.py check --deploy` with the production settings: no issues (three checks silenced on purpose, as explained in `settings.py`)
 - `manage.py makemigrations --check`: no missing migrations
-- `manage.py test`: 109 tests pass
+- `manage.py test`: 115 tests pass
 - `collectstatic` with WhiteNoise's manifest storage: succeeds
 - Production-mode smoke test:
   - HTTP redirects to HTTPS

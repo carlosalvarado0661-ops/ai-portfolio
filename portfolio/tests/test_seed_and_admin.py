@@ -1,11 +1,15 @@
+import tempfile
 from io import StringIO
+
+from django.conf import settings
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from portfolio.models import Experience, Profile, Project, Skill
+from portfolio import seed_data
+from portfolio.models import Experience, Profile, Project, Skill, is_placeholder
 
 
 def seed():
@@ -18,7 +22,9 @@ class SeedCommandTests(TestCase):
         course = Project.objects.filter(project_type=Project.ProjectType.COURSE, is_published=True)
         required = ['ai-chatbot', 'n8n-agent-workflow', 'langchain-agent', 'ai-studio-media',
                     'machine-learning', 'campus-skillswap']
-        self.assertEqual(list(course.values_list('slug', flat=True)), required + ['ace-handy-man-services'])
+        self.assertEqual(
+            list(course.values_list('slug', flat=True)), required + ['ace-handy-man-services', 'learning-log'],
+        )
         self.assertEqual(Project.objects.filter(is_featured=True).count(), 3)
         self.assertTrue(all(p.needs_review for p in course))
 
@@ -43,21 +49,81 @@ class SeedCommandTests(TestCase):
         seed()
 
         course = Project.objects.filter(project_type=Project.ProjectType.COURSE)
-        self.assertEqual(course.count(), 7)  # no duplicate for the renamed slug
+        self.assertEqual(course.count(), 8)  # no duplicate for the renamed slug
         project.refresh_from_db()
         self.assertEqual(project.business_problem, 'My real text.')
         profile = Profile.load()
         self.assertEqual(profile.short_bio, 'My real bio.')
         self.assertEqual(profile.github_url, '')  # cleared on purpose, not refilled
 
-    def test_other_projects_start_as_unpublished_drafts(self):
+    def test_professional_projects_start_as_unpublished_drafts(self):
         seed()
-        drafts = Project.objects.exclude(project_type=Project.ProjectType.COURSE)
+        drafts = Project.objects.filter(project_type=Project.ProjectType.PROFESSIONAL)
         self.assertEqual(
             sorted(drafts.values_list('slug', flat=True)),
-            ['ai-meeting-intelligence', 'gigo-sports', 'library-management-system', 'rfid-attendance-system'],
+            ['ai-meeting-intelligence', 'library-management-system', 'rfid-attendance-system'],
         )
         self.assertFalse(drafts.filter(is_published=True).exists())
+
+    def test_gigo_sports_is_a_published_independent_project(self):
+        seed()
+        gigo = Project.objects.get(slug='gigo-sports')
+        self.assertEqual(gigo.project_type, Project.ProjectType.INDEPENDENT)
+        self.assertTrue(gigo.is_published)
+        self.assertEqual(gigo.demo_url, 'https://gigo-sports.onrender.com/')
+        self.assertIn('Django', gigo.skills.values_list('name', flat=True))
+
+    def test_learning_log_is_a_published_course_project_with_its_live_site(self):
+        seed()
+        project = Project.objects.get(slug='learning-log')
+        self.assertTrue(project.is_published)
+        self.assertEqual(project.demo_url, 'https://learning-log-6lwh.onrender.com/')
+        self.assertEqual(project.github_url, '')  # its repository is private
+
+    def test_old_gigo_draft_text_is_upgraded_but_edits_are_kept(self):
+        # A database seeded before GIGO Sports was filled in still holds the old seed text.
+        seed()
+        old = seed_data.PREVIOUS_SEED_VALUES['gigo-sports']
+        Project.objects.filter(slug='gigo-sports').update(is_published=False, **old)
+        Project.objects.filter(slug='gigo-sports').update(business_value='My own words.')
+
+        seed()
+
+        gigo = Project.objects.get(slug='gigo-sports')
+        self.assertIn('weekly league planner', gigo.summary)
+        self.assertEqual(gigo.github_url, 'https://github.com/carlosalvarado0661-ops/gigo-sports')
+        self.assertEqual(gigo.contribution, seed_data.GIGO_CONTRIBUTION)
+        self.assertEqual(gigo.challenge, seed_data.GIGO_CHALLENGE)
+        self.assertEqual(gigo.business_value, 'My own words.')
+        self.assertFalse(gigo.is_published)  # publishing is never changed on an existing project
+
+    def test_case_studies_have_no_placeholders_left(self):
+        seed()
+        for slug in ('gigo-sports', 'learning-log'):
+            project = Project.objects.get(slug=slug)
+            for field in ('business_problem', 'solution_overview', 'tools_used', 'key_features',
+                          'contribution', 'challenge', 'lessons_learned', 'business_value'):
+                with self.subTest(slug=slug, field=field):
+                    self.assertTrue(getattr(project, field))
+                    self.assertFalse(is_placeholder(getattr(project, field)))
+
+    def test_live_site_screenshots_become_cover_images(self):
+        seed()
+        for slug in ('gigo-sports', 'learning-log'):
+            project = Project.objects.get(slug=slug)
+            with self.subTest(slug=slug):
+                self.assertEqual(project.cover_image.name, f'projects/covers/{slug}.png')
+                self.assertTrue(project.cover_image.storage.exists(project.cover_image.name))
+                self.assertTrue(project.cover_image_alt)
+                self.assertTrue(settings.MEDIA_ROOT.startswith(tempfile.gettempdir()))  # never the real media/
+
+    def test_a_cleared_cover_is_not_brought_back(self):
+        seed()
+        Project.objects.filter(slug='gigo-sports').update(cover_image='')  # cleared in the admin; alt text stays
+        Project.objects.filter(slug='learning-log').update(cover_image='projects/covers/mine.png')
+        seed()
+        self.assertFalse(Project.objects.get(slug='gigo-sports').cover_image)
+        self.assertEqual(Project.objects.get(slug='learning-log').cover_image.name, 'projects/covers/mine.png')
 
     def test_deleted_suggested_skill_is_not_recreated(self):
         seed()

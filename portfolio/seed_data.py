@@ -317,6 +317,85 @@ ADDITIONAL_COURSE_PROJECTS = [
             ),
         ),
     },
+    {
+        # Source: ../Learning Log Project(True) (read only, never modified) and its live site.
+        'slug': 'learning-log',
+        'title': 'Learning Log',
+        'summary': (
+            'A Django web app where each user keeps a private log of the topics they are learning, with '
+            'dated notes for each topic. It is live on Render.'
+        ),
+        'description': (
+            'A full Django application with user accounts, deployed to Render. It later became the starting '
+            'point for GIGO Sports and for this portfolio site.'
+        ),
+        'category': 'web-development',
+        'eyebrow': 'Django web application',
+        'placeholder_icon': 'web',
+        'tech_tags': 'Python, Django, Bootstrap, Render',
+        'demo_url': 'https://learning-log-6lwh.onrender.com/',
+        'display_order': 80,
+        **_placeholders(
+            business_problem=(
+                'People learning several subjects at once need one place to record what they learn, organized '
+                'by topic, that only they can see.'
+            ),
+            solution_overview=(
+                'The project has two Django apps. MainApp stores the learning log: each Topic belongs to the '
+                'user who created it, and each Entry belongs to a topic and is dated automatically. Pages list '
+                "the user's topics, show a topic's entries newest first, and add topics and add or edit "
+                'entries. Every one of them requires login, and a user who opens someone else\'s topic gets a '
+                '404 page.\n\n'
+                "The users app handles sign-up with Django's UserCreationForm, logs the new user in straight "
+                "away, and uses Django's built-in login and logout views. Pages are styled with Bootstrap 4 "
+                'through django-bootstrap4. On Render, a start script runs the database migrations and then '
+                'starts Gunicorn.'
+            ),
+            tools_used=(
+                'Python and Django 6.1 — models, views, forms, authentication and templates\n'
+                'SQLite — database\n'
+                'Bootstrap 4 (django-bootstrap4) — responsive layout and navigation bar\n'
+                'Gunicorn — web server on Render\n'
+                'Render — hosts the live site\n'
+                'Git and GitHub — version control and the source Render deploys from'
+            ),
+            key_features=(
+                "Sign up, log in and log out with Django's authentication\n"
+                'Create topics, add dated entries and edit them\n'
+                'Entries listed newest first under each topic\n'
+                "Each user sees only their own topics; another user's topic returns a 404 page\n"
+                'Login required on every page that shows or changes data\n'
+                'Responsive navigation bar that greets the logged-in user\n'
+                'Live on Render'
+            ),
+            business_value=(
+                'It covers the core of most business web apps: user accounts, data that belongs to each user, '
+                'and protection against people viewing each other\'s data. The same foundation was reused for '
+                'GIGO Sports and for this portfolio.'
+            ),
+            contribution=(
+                'I built the whole app: the Topic and Entry models, the URLs, views and forms, the Bootstrap '
+                "templates, user registration and login, and the checks that keep each user's topics private. "
+                'I put the code on GitHub and deployed it to Render myself.'
+            ),
+            challenge=(
+                'Getting it to run online. The app worked on my Windows laptop but not on Render.\n\n'
+                'First, Django refused the requests because the Render domain was missing from ALLOWED_HOSTS, '
+                'and my first fix had a one-character typo in the domain name. Second, pages could not find '
+                'their templates: Windows treats a "mainapp" and a "MainApp" folder as the same, but Render\'s '
+                'Linux servers do not. Correcting the domain and renaming the folder to match the app fixed both.'
+            ),
+            lessons_learned=(
+                'How the pieces of a Django project fit together: models, URLs, views, templates and forms.\n\n'
+                'How to keep data private with a login requirement and an owner check on every page, not just '
+                'by hiding links.\n\n'
+                'Working on my laptop is not the same as working in production. Host settings, the capital '
+                'letters in file names and what goes into git all need checking when deploying.\n\n'
+                'A solid foundation is reusable: this project became the starting point for GIGO Sports and '
+                'this portfolio.'
+            ),
+        ),
+    },
 ]
 
 
@@ -401,12 +480,66 @@ WORKFLOW_SHOWCASES = {
 }
 
 
+# --- Cover images -----------------------------------------------------------------
+# Screenshots of each project's own live site, taken 2026-12-08 (portfolio/seed_media/covers/).
+# A project gets its cover only while it has neither a cover image nor alt text, so
+# replacing or clearing it in the admin is never undone.
+
+COVER_IMAGES = {
+    'gigo-sports': (
+        'gigo-sports.png',
+        'The GIGO Sports live site: pickleball events open for registration, grouped by date, each showing '
+        'the spots left and a Join button.',
+    ),
+    'learning-log': (
+        'learning-log.png',
+        'The Learning Log live site home page: "Track your learning." with a Register button.',
+    ),
+}
+
+
 # --- Earlier seeded values ----------------------------------------------------------
 # `seed_portfolio` replaces a field with its new seed text only while the field still
 # holds exactly what an earlier version of this file put there, or a standard
 # placeholder. Anything Carlos has written himself is never touched.
 
 PREVIOUS_SEED_VALUES = {
+    'gigo-sports': {
+        'summary': (
+            'A Django web app for running pickleball multiweek leagues and tournaments, with tools for '
+            'directors, players, and spectators.'
+        ),
+        'description': '',
+        'eyebrow': '',
+        'tech_tags': 'Python, Django',
+        'github_url': '',
+        'demo_url': '',
+        'business_problem': (
+            'A pickleball director wants to decide exactly how much play happens each week within the '
+            'courts and hours available. Players need to find an event, join quickly from their phones, '
+            'see where to play, and follow the standings.'
+        ),
+        'tools_used': (
+            'Python and Django — models, views, forms, authentication and server-rendered templates\n'
+            'SQLite — local database\n'
+            'PostgreSQL — database for the Render deployment\n'
+            + P_TOOLS
+        ),
+        'key_features': (
+            'Directors: a weekly planner and an organizer dashboard\n'
+            'Players: a phone-first Join flow and a "my next match" view\n'
+            'Spectators: live scores and standings\n'
+            'Supports both multiweek leagues and tournaments'
+        ),
+        'contribution': (
+            '[Placeholder: Describe your role: who the client is (no names needed), what you decided and '
+            'built yourself, and how you worked with her on the requirements.]'
+        ),
+        'challenge': (
+            '[Placeholder: Describe the hardest problem, for example fitting a week of matches into the '
+            'available courts and hours without double-booking anyone, and how you solved it.]'
+        ),
+    },
     'n8n-agent-workflow': {
         'title': 'n8n Agent Workflow',
         'summary': 'An AI agent workflow built in n8n, a visual automation platform, self-hosted with Docker.',
@@ -467,35 +600,122 @@ DRAFT_PROJECTS = [
         'display_order': 130,
         **_placeholders(),
     },
+]
+
+
+# --- Independent projects: published ---------------------------------------------
+# Carlos asked for these to be listed. Facts come from each project's own README,
+# brief, code and git history (../PickleballApp).
+
+GIGO_CONTRIBUTION = (
+    "I turned a pickleball director's needs into a detailed product brief: the playing formats, the weekly "
+    'planner rules, event roles, and a set of acceptance tests the app had to pass. I then built the app in '
+    'milestones with Claude as my AI coding partner, tested each milestone against those scenarios, made the '
+    'product decisions, and deployed it to Render with PostgreSQL.'
+)
+
+GIGO_CHALLENGE = (
+    'Building a schedule the director could trust. Each week has to fit the requested matches into a fixed '
+    'number of courts and hours without double-booking a court, team or player, including players entered in '
+    'two divisions, and some requests simply do not fit.\n\n'
+    'I kept the scheduling rules in a separate, tested Python package, and the generator reports every match '
+    'it cannot place as Unscheduled, with the reason and a concrete fix, instead of dropping it. Changing a week '
+    'after it was published was the second hard part: changes now go through a preview that the director '
+    'publishes or discards, and results already played are never touched.'
+)
+
+INDEPENDENT_PROJECTS = [
     {
         'slug': 'gigo-sports',
         'title': 'GIGO Sports',
         'summary': (
-            'A Django web app for running pickleball multiweek leagues and tournaments, with tools for '
-            'directors, players, and spectators.'
+            'A Django web app for running pickleball multiweek leagues and tournaments: a weekly league '
+            'planner for directors, a phone-first Join flow for players, and live scores and standings '
+            'for spectators.'
+        ),
+        'description': (
+            'Built for a pickleball director who runs tournaments and multiweek leagues. It started as a copy '
+            'of my Learning Log project, grew to serve multiple clubs, and is live on Render.'
         ),
         'category': 'web-development',
+        'eyebrow': 'Sports league web app',
         'project_type': 'independent',
         'placeholder_icon': 'web',
-        'tech_tags': 'Python, Django',
+        'tech_tags': 'Python, Django, PostgreSQL, JavaScript, Render',
+        'github_url': 'https://github.com/carlosalvarado0661-ops/gigo-sports',
+        'demo_url': 'https://gigo-sports.onrender.com/',
         'display_order': 140,
         **_placeholders(
             business_problem=(
                 'A pickleball director wants to decide exactly how much play happens each week within the '
                 'courts and hours available. Players need to find an event, join quickly from their phones, '
-                'see where to play, and follow the standings.'
+                'see where to play, and follow the standings.\n\n'
+                'The director also needs help on event day: co-admins and scorekeepers who can manage only '
+                'the events they are given, standings that stay correct when a score is fixed, and a way to '
+                'handle substitutions and withdrawals without losing results already played.'
+            ),
+            solution_overview=(
+                'A Django web app with server-rendered pages, responsive CSS and light JavaScript. The scheduling '
+                'and standings logic lives in a separate plain-Python package (competition) with no Django code '
+                'in it, so a future mobile app could reuse the same rules.\n\n'
+                'The heart of the app is the weekly league planner. The director creates a week or copies the '
+                'last one, then sets targets for each division: matches per team, total matches, or both. An '
+                'analysis box explains what the numbers imply as she types, for example "6 teams × 2 each ÷ 2 = '
+                '6 matches", and points out conflicts. Generating a draft builds a schedule that never '
+                'double-books a court, team or player, including players entered in two divisions, and respects '
+                'rest time. Matches that cannot fit are kept as Unscheduled with a concrete suggestion, such as '
+                'extending the end time or using another court. Weeks are published one at a time after a '
+                'publish check.\n\n'
+                'Players see what is live now, what is open for registration and their own events, and join in '
+                'two taps (Join, then Confirm). Join codes, invitation links, QR codes and text-message links '
+                'open an event directly. The same code runs locally on SQLite and on Render with PostgreSQL.'
             ),
             tools_used=(
-                'Python and Django — models, views, forms, authentication and server-rendered templates\n'
-                'SQLite — local database\n'
-                'PostgreSQL — database for the Render deployment\n'
-                + P_TOOLS
+                'Python and Django — models, views, forms, email login and server-rendered templates\n'
+                'Plain-Python competition package — match targets, pairing, court scheduling, partner rotation, '
+                'standings and playoffs\n'
+                'HTML, CSS and JavaScript — responsive, phone-first pages and live planner previews\n'
+                'SQLite — local development database\n'
+                'PostgreSQL — database on the live site\n'
+                'Render — hosting, set up with a Blueprint (render.yaml)\n'
+                'Gunicorn and WhiteNoise — web server and static files on the live site\n'
+                'segno — QR codes for event invitations\n'
+                'Pillow — player profile photos\n'
+                'Git and GitHub — version control'
             ),
             key_features=(
-                'Directors: a weekly planner and an organizer dashboard\n'
-                'Players: a phone-first Join flow and a "my next match" view\n'
-                'Spectators: live scores and standings\n'
-                'Supports both multiweek leagues and tournaments'
+                'Weekly league planner: set matches per team or total matches and see what they imply, and any '
+                'conflicts, as you type\n'
+                'Schedule generator that never double-books a court, team or player and respects rest time\n'
+                'Matches that cannot fit are kept as Unscheduled with a suggested fix, never silently dropped\n'
+                'Copy last week, edit the copy, and publish one week at a time after a publish check\n'
+                'Fixed-partner doubles and scramble formats, with full partner rotation for scrambles\n'
+                'Round robin plus a single-elimination playoff seeded from the standings\n'
+                'Event-specific roles (organizer, co-admin, scorekeeper, player, spectator) enforced on the server\n'
+                'Two-tap Join flow with join codes, invitation links, QR codes and text-message links\n'
+                '"My next match" view with the time, court, partner and opponents\n'
+                'Court-by-court event-day view with quick score entry\n'
+                'Configurable standings and tie-break rules\n'
+                'Private events that open only with a join code\n'
+                'Can be installed on a phone as a web app'
+            ),
+            business_value=(
+                'The director decides exactly how much play happens each week within her courts and hours, and '
+                'sees why a request does not fit before anything is published. Players can find and join an '
+                'event from their phones and see where to play, and the director can run an entire event from '
+                'the app instead of the Django admin.'
+            ),
+            contribution=GIGO_CONTRIBUTION,
+            challenge=GIGO_CHALLENGE,
+            lessons_learned=(
+                'Clear requirements save time. Defining terms such as meeting, match and round, and writing the '
+                'acceptance tests first, made both the build and the client conversations easier.\n\n'
+                'Business rules belong outside the web pages, where they can be tested on their own and reused '
+                'later, for example by a mobile app.\n\n'
+                'A tool earns trust by explaining itself: when a request does not fit, show why and suggest a fix '
+                'instead of quietly changing it.\n\n'
+                'Measure before making promises. The client\'s "500 users" had to be defined and load-tested, '
+                'and the limits written down.'
             ),
         ),
     },
@@ -563,13 +783,13 @@ SKILL_CATEGORIES = [
         'icon': 'code-slash',
         'description': 'Web applications, APIs, and the tools used to build and ship them.',
         'skills': [
-            ('Python', ['langchain-agent', 'machine-learning']),
-            ('Django', ['campus-skillswap']),
+            ('Python', ['langchain-agent', 'machine-learning', 'gigo-sports', 'learning-log']),
+            ('Django', ['campus-skillswap', 'gigo-sports', 'learning-log']),
             ('SQL', ['campus-skillswap']),
-            ('HTML and CSS', []),
-            ('JavaScript', ['n8n-agent-workflow', 'ace-handy-man-services']),
+            ('HTML and CSS', ['gigo-sports', 'learning-log']),
+            ('JavaScript', ['n8n-agent-workflow', 'ace-handy-man-services', 'gigo-sports']),
             ('REST APIs', ['n8n-agent-workflow']),
-            ('Git and GitHub', []),
+            ('Git and GitHub', ['gigo-sports', 'learning-log']),
         ],
     },
     {

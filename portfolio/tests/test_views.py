@@ -53,8 +53,8 @@ class PortfolioPageTests(TestCase):
     def test_projects_page_lists_course_projects_first_section(self):
         response = self.client.get(reverse('portfolio:project_list'))
         course = [p.slug for p in response.context['course_projects']]
-        self.assertEqual(len(course), 7)  # the six required projects, then the ACE midterm
-        self.assertEqual(course[-1], 'ace-handy-man-services')
+        self.assertEqual(len(course), 8)  # the six required projects, then the ACE midterm and Learning Log
+        self.assertEqual(course[-2:], ['ace-handy-man-services', 'learning-log'])
         self.assertContains(response, 'AI Course Projects')
         self.assertContains(response, 'Professional &amp; Independent Projects')
 
@@ -69,7 +69,7 @@ class PortfolioPageTests(TestCase):
     def test_unknown_category_shows_everything(self):
         response = self.client.get(reverse('portfolio:project_list'), {'category': 'nonsense'})
         self.assertEqual(response.context['active_category'], '')
-        self.assertEqual(len(response.context['course_projects']), 7)
+        self.assertEqual(len(response.context['course_projects']), 8)
 
     def test_draft_is_hidden_from_visitors(self):
         Project.objects.filter(slug='campus-skillswap').update(is_published=False)
@@ -80,8 +80,7 @@ class PortfolioPageTests(TestCase):
 
     def test_draft_professional_projects_listed_for_staff_only(self):
         visitor_view = self.client.get(reverse('portfolio:project_list'))
-        self.assertEqual(visitor_view.context['other_projects'], [])
-        self.assertContains(visitor_view, 'being prepared')
+        self.assertEqual([p.slug for p in visitor_view.context['other_projects']], ['gigo-sports'])
         self.client.force_login(self.staff)
         staff_view = self.client.get(reverse('portfolio:project_list'))
         self.assertEqual(len(staff_view.context['other_projects']), 4)
