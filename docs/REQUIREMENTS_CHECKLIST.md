@@ -93,7 +93,7 @@ The page also includes a solution overview (section 02) and business value (sect
 
 ## Beyond the assignment (optional)
 
-**GIGO Sports** (`/projects/gigo-sports/`, now the required Pickleball project) links to its live Render site and its GitHub repository. Its content comes from its own README, brief, code and git history. GIGO Sports and Learning Log use screenshots of their own live sites as cover images (taken 2026-12-08, stored in `portfolio/seed_media/covers/` and attached by `seed_portfolio`). Their role, challenge and lessons sections were drafted from the code and commit history: Carlos should read and adjust them, then untick *needs review*. The GitHub repository is private, so make it public (or remove the link in the admin) before the interview: visitors see a 404 page until then.
+**GIGO Sports** (`/projects/gigo-sports/`, now the required Pickleball project) links to its live Render site and its GitHub repository. Its content comes from its own README, brief, code and git history. GIGO Sports and Learning Log use screenshots of their own live sites as cover images (taken 2026-12-08, stored in `portfolio/seed_media/covers/` and attached by `seed_portfolio`). Their role, challenge and lessons sections were drafted from the code and commit history: Carlos should read and adjust them, then untick *needs review*. Its GitHub repository was made public on 2026-12-10.
 
 The following three projects exist as **unpublished drafts**, so visitors never see them:
 - Fundación Kinal: RFID Attendance System, AI Meeting Intelligence (FastAPI, Ollama, Docker), Library Management System (microservices, REST APIs)

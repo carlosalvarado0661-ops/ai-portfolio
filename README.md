@@ -3,7 +3,7 @@
 A Django portfolio that presents my AI course projects as business case studies.
 Finance & Management Information Systems · Baylor University · Class of 2027.
 
-> **Live site:** _add the Render URL here after the first deploy_
+> **Live site:** https://carlos-alvarado-portfolio.onrender.com
 > **Business meets technology:** every project page explains the business problem, the solution, my role, the hardest challenge, what I learned, and the business value.
 
 ## What's inside
