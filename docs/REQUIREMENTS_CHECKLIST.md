@@ -125,7 +125,7 @@ Complete each draft in the admin, then tick *published* to list it under "Profes
 - `manage.py check`: no issues
 - `manage.py check --deploy` with the production settings: no issues (three checks silenced on purpose, as explained in `settings.py`)
 - `manage.py makemigrations --check`: no missing migrations
-- `manage.py test`: 123 tests pass
+- `manage.py test`: 125 tests pass
 - `collectstatic` with WhiteNoise's manifest storage: succeeds
 - Production-mode smoke test:
   - HTTP redirects to HTTPS

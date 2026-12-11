@@ -748,6 +748,11 @@ WORKFLOW_SHOWCASES = {
 # nor alt text, and its screenshots only while it has none, so admin changes are kept.
 
 COVER_IMAGES = {
+    'ace-handy-man-services': (
+        'ace-handy-man-services.png',
+        'The ACE Handy Man n8n workflow: a Google Sheets trigger feeds an Intake Agent, a Pricing Agent, a '
+        'Scheduling Agent and a Communications Agent, with review alerts and a final customer estimate email.',
+    ),
     'gigo-sports': (
         'gigo-sports.png',
         'The GIGO Sports live site: pickleball events open for registration, grouped by date, each showing '
@@ -907,6 +912,13 @@ DRAFT_PROJECTS = [
 # and are filled only while every one of them is still blank (see seed_portfolio).
 
 PROFILE_IDENTITY_FIELDS = {'full_name', 'headline', 'university', 'location', 'class_label', 'tagline'}
+
+# Carlos's headshot and home-page banner (portfolio/seed_media/profile/, camera metadata
+# removed). Each is attached once, while the field is empty; one he clears stays cleared.
+PROFILE_IMAGES = {
+    'headshot': 'headshot.jpg',
+    'cover_image': 'cover-banner.jpg',
+}
 
 PROFILE = {
     'full_name': 'Carlos Alvarado',

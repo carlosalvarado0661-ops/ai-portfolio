@@ -17,8 +17,10 @@ Creates the portfolio's starting content. Safe to run any number of times
     holds exactly what an earlier seed put there (seed_data.PREVIOUS_SEED_VALUES)
     or a standard "[Placeholder ...]" prompt. Text written in the admin is never touched.
   * Real images from portfolio/seed_media/ (live-site screenshots, the ML script's
-    charts) become a project's cover while it has neither a cover image nor alt text,
-    and its screenshots while it has none, so images changed in the admin are kept.
+    charts, the ACE workflow diagram) become a project's cover while it has neither a
+    cover image nor alt text, and its screenshots while it has none, so images changed
+    in the admin are kept. Carlos's headshot and banner are attached once to empty
+    profile fields; one cleared in the admin stays cleared.
   * Projects built in n8n get their workflow (viewer, download, live demo) if they
     have none. A new project is also linked to the existing skills that list it.
   * The Profile is filled in only while all of its "about" texts are still blank.
@@ -53,7 +55,7 @@ class Command(BaseCommand):
         projects += self.seed_projects(seed_data.ADDITIONAL_COURSE_PROJECTS)
         projects += self.seed_projects(seed_data.DRAFT_PROJECTS, published=False)
         workflows = self.seed_workflows()
-        covers = self.seed_covers() + self.seed_screenshots()
+        covers = self.seed_covers() + self.seed_screenshots() + self.seed_profile_images()
         profile_fields = self.seed_profile()
         skills = self.seed_skills()
         experience = self.seed_experience()
@@ -158,6 +160,25 @@ class Command(BaseCommand):
             with open(SEED_MEDIA_DIR / folder / filename, 'rb') as source:
                 name = default_storage.save(name, File(source))
         return name
+
+    def seed_profile_images(self):
+        """Attach the headshot and banner to empty profile fields, once.
+
+        The stored copy doubles as the "already given" marker: if Carlos later clears
+        the image in the admin, the file is still in storage and it is not re-attached.
+        """
+        profile = Profile.load()
+        added = []
+        for field, filename in seed_data.PROFILE_IMAGES.items():
+            name = f'profile/{filename}'
+            if getattr(profile, field) or default_storage.exists(name):
+                continue
+            with open(SEED_MEDIA_DIR / 'profile' / filename, 'rb') as source:
+                getattr(profile, field).name = default_storage.save(name, File(source))
+            added.append(field)
+        if added:
+            profile.save(update_fields=added + ['updated_at'])
+        return len(added)
 
     def seed_profile(self):
         profile = Profile.load()

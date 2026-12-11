@@ -4,6 +4,7 @@ from io import StringIO
 from django.conf import settings
 
 from django.contrib.auth import get_user_model
+from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -113,13 +114,39 @@ class SeedCommandTests(TestCase):
 
     def test_live_site_screenshots_become_cover_images(self):
         seed()
-        for slug in ('gigo-sports', 'learning-log', 'machine-learning'):
+        for slug in ('ace-handy-man-services', 'gigo-sports', 'learning-log', 'machine-learning'):
             project = Project.objects.get(slug=slug)
             with self.subTest(slug=slug):
                 self.assertEqual(project.cover_image.name, f'projects/covers/{slug}.png')
                 self.assertTrue(project.cover_image.storage.exists(project.cover_image.name))
                 self.assertTrue(project.cover_image_alt)
                 self.assertTrue(settings.MEDIA_ROOT.startswith(tempfile.gettempdir()))  # never the real media/
+
+    @staticmethod
+    def forget_stored_profile_images():
+        # Tests share one temporary MEDIA_ROOT; start each of these from an empty disk.
+        for filename in seed_data.PROFILE_IMAGES.values():
+            default_storage.delete(f'profile/{filename}')
+
+    def test_profile_gets_headshot_and_banner_once(self):
+        self.forget_stored_profile_images()
+        seed()
+        profile = Profile.load()
+        self.assertEqual(profile.headshot.name, 'profile/headshot.jpg')
+        self.assertEqual(profile.cover_image.name, 'profile/cover-banner.jpg')
+        self.assertTrue(default_storage.exists('profile/headshot.jpg'))
+        Profile.objects.filter(pk=profile.pk).update(headshot='')  # cleared in the admin
+        seed()
+        self.assertFalse(Profile.load().headshot)
+
+    def test_profile_images_never_replace_uploaded_ones(self):
+        self.forget_stored_profile_images()
+        Profile.load()
+        Profile.objects.update(headshot='profile/my-own-photo.jpg')
+        seed()
+        profile = Profile.load()
+        self.assertEqual(profile.headshot.name, 'profile/my-own-photo.jpg')
+        self.assertEqual(profile.cover_image.name, 'profile/cover-banner.jpg')
 
     def test_ml_project_gets_its_scripts_charts_as_screenshots_once(self):
         seed()
