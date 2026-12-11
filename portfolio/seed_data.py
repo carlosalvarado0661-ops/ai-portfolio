@@ -137,6 +137,29 @@ COURSE_PROJECTS = [
                 'Human in the loop: unclear requests and scheduling problems trigger email alerts instead of an estimate\n'
                 'Customer email with an itemized estimate, clearly marked as proposals and not a confirmed booking'
             ),
+            contribution=(
+                'A solo midterm: I designed and built the whole workflow myself in n8n. I set up the Google '
+                'Sheets trigger and the service, travel-fee and urgency-fee sheets the agents use as tools, '
+                'wrote the instructions and output schema for each of the four agents, added the Code node that '
+                'totals the quote, and built the review branches and the Gmail steps.'
+            ),
+            challenge=(
+                'Getting four agents to hand work to each other reliably. Each step depends on the one before '
+                'it, so if an agent returned its answer in a different shape, the next step could not use it. I '
+                'gave every agent its own structured output parser with a fixed JSON schema, so each one returns '
+                'the same fields every time.\n\n'
+                'The other hard part was deciding what to do with requests that are vague or outside the '
+                'service catalog. Instead of letting the workflow guess and send a wrong quote, If nodes route '
+                'those requests, and any the Scheduling Agent cannot schedule, to an email alert for a person '
+                'to review.'
+            ),
+            lessons_learned=(
+                'Splitting the job into specialized agents, each with one task and one output format, made the '
+                'workflow easier to build, test and fix than a single agent doing everything.\n\n'
+                'I also learned to ground the AI in real data: the agents look up services and fees in the '
+                "business's own Google Sheets instead of relying on what the model knows, so quotes stay "
+                'accurate and prices can change without editing the workflow.'
+            ),
             business_value=(
                 "Each request gets a consistent, itemized estimate built only from the business's own price "
                 'sheets.\n\n'

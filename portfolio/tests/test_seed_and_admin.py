@@ -104,7 +104,8 @@ class SeedCommandTests(TestCase):
 
     def test_case_studies_have_no_placeholders_left(self):
         seed()
-        for slug in ('gigo-sports', 'learning-log', 'langchain-agent', 'machine-learning', 'movie-trailer'):
+        for slug in ('ace-handy-man-services', 'gigo-sports', 'learning-log', 'langchain-agent',
+                     'machine-learning', 'movie-trailer'):
             project = Project.objects.get(slug=slug)
             for field in ('business_problem', 'solution_overview', 'tools_used', 'key_features',
                           'contribution', 'challenge', 'lessons_learned', 'business_value'):

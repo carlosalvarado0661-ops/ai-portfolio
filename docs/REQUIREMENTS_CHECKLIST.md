@@ -30,7 +30,7 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 | Project | Status | Detail page |
 |---|---|---|
 | Chatbot (Chatbase), on the site, not as a project: answers visitors' questions about Carlos | ⏳ | Waiting for Carlos's Chatbase agent. The old "AI Chatbot" project page is unpublished. |
-| n8n Agent Workflow Project: the ACE Handy Man midterm | ✅ ✍️ | `/projects/ace-handy-man-services/`: interactive workflow viewer and sanitized JSON download |
+| n8n Agent Workflow Project: the ACE Handy Man midterm | ✅ | `/projects/ace-handy-man-services/`: interactive workflow viewer and sanitized JSON download |
 | LangChain Agent Project: the job search agent built in class | ✅ | `/projects/langchain-agent/`, written from `Documents/Langchain_job_search`; code public at github.com/carlosalvarado0661-ops/langchain-job-search |
 | Movie Trailer Project: "The 20th Name" | ✅ | `/projects/movie-trailer/`: plays the YouTube trailer; written from Carlos's class deck; title card as cover, the three posters as screenshots |
 | Machine Learning Project: handwritten digits 0-9 with a confusion matrix | ✅ | `/projects/machine-learning/`, written from `ml/ml1.py`; cover and screenshots are that script's own charts |
@@ -38,7 +38,7 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 
 All five are created by `python manage.py seed_portfolio`, published, and listed first on the Projects page. Two real extras follow them: the **n8n Job Search Agent** (`/projects/n8n-agent-workflow/`, with its viewer, download and demo chat) and **Learning Log** (`/projects/learning-log/`). Campus SkillSwap, which is not on the list, is no longer seeded.
 
-✍️ marks the parts that need Carlos's input. The role, challenge and lessons of the LangChain, Machine Learning, Movie Trailer and GIGO Sports pages were drafted from their code and commit history: Carlos should read them and untick *needs review*.
+✍️ marks the parts that need Carlos's input. The role, challenge and lessons of the LangChain, Machine Learning, Movie Trailer and GIGO Sports pages were drafted from their code and commit history: Carlos should read them and untick *needs review*. The ACE Handy Man role, challenge and lessons come from Carlos (2026-12-10): a solo build; the challenges were consistent agent output and unclear requests; the lessons were specialized agents and grounding the AI in real data. Its cover is the site's own diagram of the workflow.
 
 ## Project detail page structure
 
@@ -115,7 +115,7 @@ Complete each draft in the admin, then tick *published* to list it under "Profes
 ## Before the mock interview: content to add in `/admin/`
 
 1. **Profile:** upload the headshot and résumé PDF; add your LinkedIn URL and public email; write the short bio, introduction, entrepreneurial interests and approach.
-2. **Each course project:** replace every `[Placeholder …]` text, upload a cover screenshot (and more in the screenshot table), add GitHub or demo links, then untick *needs review*. For the two n8n projects, the role, challenge and lessons sections still need your words.
+2. **Each course project:** replace every `[Placeholder …]` text, upload a cover screenshot (and more in the screenshot table), add GitHub or demo links, then untick *needs review*. For the n8n Job Search Agent, the role, challenge and lessons sections still need your words.
 3. **Timeline:** fill in role, dates and bullets for Kumho Tire Mexico, Fundación Kinal and MIZPA S.A. / Vital Car Service, then tick *published*. Add certifications if you have any.
 4. **Skills:** review the suggested list and delete or add skills as needed.
 5. **Optional, about a week before:** turn on the live Job Search Agent demo with the n8n Cloud trial (`docs/N8N_LIVE_DEMO.md`).
