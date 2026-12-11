@@ -147,6 +147,16 @@ class SeedCommandTests(TestCase):
         project = Project.objects.get(slug='langchain-agent')
         self.assertEqual(project.title, 'LangChain Job Search Agent')
         self.assertIn('Adzuna', project.solution_overview)
+        self.assertEqual(project.github_url, 'https://github.com/carlosalvarado0661-ops/langchain-job-search')
+
+    def test_an_older_seed_gets_the_langchain_github_link(self):
+        seed()
+        Project.objects.filter(slug='langchain-agent').update(github_url='')  # as seeded before the repo existed
+        seed()
+        self.assertEqual(
+            Project.objects.get(slug='langchain-agent').github_url,
+            'https://github.com/carlosalvarado0661-ops/langchain-job-search',
+        )
 
     def test_a_cleared_cover_is_not_brought_back(self):
         seed()

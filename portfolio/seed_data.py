@@ -164,6 +164,7 @@ COURSE_PROJECTS = [
         'eyebrow': 'AI agent',
         'placeholder_icon': 'workflow',
         'tech_tags': 'Python, LangChain, OpenAI, Adzuna API, Excel',
+        'github_url': 'https://github.com/carlosalvarado0661-ops/langchain-job-search',
         'is_featured': True,
         'display_order': 20,
         **_placeholders(
@@ -799,6 +800,9 @@ SCREENSHOTS = {
 # placeholder. Anything Carlos has written himself is never touched.
 
 PREVIOUS_SEED_VALUES = {
+    'langchain-agent': {
+        'github_url': '',
+    },
     'gigo-sports': {
         'summary': (
             'A Django web app for running pickleball multiweek leagues and tournaments, with tools for '
