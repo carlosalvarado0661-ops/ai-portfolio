@@ -1,5 +1,8 @@
 """Checks for files uploaded through the admin (screenshots, headshot, résumé)."""
 
+import re
+from urllib.parse import parse_qs, urlsplit
+
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 
@@ -27,6 +30,33 @@ def validate_pdf_signature(value):
     value.seek(position)
     if header != b'%PDF-':
         raise ValidationError('This file is not a valid PDF.')
+
+
+YOUTUBE_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
+
+
+def youtube_id(url):
+    """The video ID of a YouTube link (watch, youtu.be, shorts, embed or live), or ''."""
+    parts = urlsplit((url or '').strip())
+    host = (parts.hostname or '').lower().removeprefix('www.').removeprefix('m.')
+    candidate = ''
+    if host == 'youtu.be':
+        candidate = parts.path.strip('/').split('/')[0]
+    elif host in ('youtube.com', 'youtube-nocookie.com'):
+        if parts.path == '/watch':
+            candidate = parse_qs(parts.query).get('v', [''])[0]
+        else:
+            segments = parts.path.strip('/').split('/')
+            if len(segments) >= 2 and segments[0] in ('shorts', 'embed', 'live'):
+                candidate = segments[1]
+    return candidate if YOUTUBE_ID.match(candidate) else ''
+
+
+def validate_youtube_url(value):
+    if value and not youtube_id(value):
+        raise ValidationError(
+            'Paste a YouTube video link, e.g. https://www.youtube.com/watch?v=… or https://youtu.be/…'
+        )
 
 
 IMAGE_VALIDATORS = [

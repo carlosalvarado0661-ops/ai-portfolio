@@ -1,6 +1,7 @@
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -25,9 +26,8 @@ class PortfolioPageTests(TestCase):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(f'portfolio:{name}')).status_code, 200)
 
-    def test_all_six_course_projects_have_detail_pages(self):
-        slugs = ['ai-chatbot', 'n8n-agent-workflow', 'langchain-agent', 'ai-studio-media',
-                 'machine-learning', 'campus-skillswap']
+    def test_all_five_required_projects_have_detail_pages(self):
+        slugs = ['ace-handy-man-services', 'langchain-agent', 'movie-trailer', 'machine-learning', 'gigo-sports']
         for slug in slugs:
             with self.subTest(slug=slug):
                 response = self.client.get(reverse('portfolio:project_detail', args=[slug]))
@@ -41,27 +41,27 @@ class PortfolioPageTests(TestCase):
 
     def test_previous_and_next_follow_display_order(self):
         response = self.client.get(reverse('portfolio:project_detail', args=['langchain-agent']))
-        self.assertEqual(response.context['previous_project'].slug, 'n8n-agent-workflow')
-        self.assertEqual(response.context['next_project'].slug, 'ai-studio-media')
+        self.assertEqual(response.context['previous_project'].slug, 'ace-handy-man-services')
+        self.assertEqual(response.context['next_project'].slug, 'movie-trailer')
 
     def test_home_shows_three_featured_projects(self):
         response = self.client.get(reverse('portfolio:home'))
         featured = [p.slug for p in response.context['featured_projects']]
-        self.assertEqual(featured, ['ai-chatbot', 'n8n-agent-workflow', 'langchain-agent'])
+        self.assertEqual(featured, ['ace-handy-man-services', 'langchain-agent', 'gigo-sports'])
         self.assertContains(response, 'View all projects')
 
     def test_projects_page_lists_course_projects_first_section(self):
         response = self.client.get(reverse('portfolio:project_list'))
         course = [p.slug for p in response.context['course_projects']]
-        self.assertEqual(len(course), 8)  # the six required projects, then the ACE midterm and Learning Log
-        self.assertEqual(course[-2:], ['ace-handy-man-services', 'learning-log'])
+        # The five required projects in the instructor's order, then the two extras
+        self.assertEqual(course, ['ace-handy-man-services', 'langchain-agent', 'movie-trailer', 'machine-learning', 'gigo-sports'] + ['n8n-agent-workflow', 'learning-log'])
         self.assertContains(response, 'AI Course Projects')
         self.assertContains(response, 'Professional &amp; Independent Projects')
 
     def test_category_filter(self):
         response = self.client.get(reverse('portfolio:project_list'), {'category': 'automation'})
         self.assertEqual(
-            [p.slug for p in response.context['course_projects']], ['n8n-agent-workflow', 'ace-handy-man-services'],
+            [p.slug for p in response.context['course_projects']], ['ace-handy-man-services', 'n8n-agent-workflow'],
         )
         self.assertContains(response, 'filter-pill is-active')
         self.assertContains(response, 'AI &amp; Automation')
@@ -69,33 +69,34 @@ class PortfolioPageTests(TestCase):
     def test_unknown_category_shows_everything(self):
         response = self.client.get(reverse('portfolio:project_list'), {'category': 'nonsense'})
         self.assertEqual(response.context['active_category'], '')
-        self.assertEqual(len(response.context['course_projects']), 8)
+        self.assertEqual(len(response.context['course_projects']), 7)
 
     def test_draft_is_hidden_from_visitors(self):
-        Project.objects.filter(slug='campus-skillswap').update(is_published=False)
-        url = reverse('portfolio:project_detail', args=['campus-skillswap'])
+        Project.objects.filter(slug='movie-trailer').update(is_published=False)
+        url = reverse('portfolio:project_detail', args=['movie-trailer'])
         self.assertEqual(self.client.get(url).status_code, 404)
         listing = self.client.get(reverse('portfolio:project_list'))
-        self.assertNotIn('campus-skillswap', [p.slug for p in listing.context['course_projects']])
+        self.assertNotIn('movie-trailer', [p.slug for p in listing.context['course_projects']])
 
     def test_draft_professional_projects_listed_for_staff_only(self):
         visitor_view = self.client.get(reverse('portfolio:project_list'))
-        self.assertEqual([p.slug for p in visitor_view.context['other_projects']], ['gigo-sports'])
+        self.assertEqual(visitor_view.context['other_projects'], [])
+        self.assertContains(visitor_view, 'being prepared')
         self.client.force_login(self.staff)
         staff_view = self.client.get(reverse('portfolio:project_list'))
-        self.assertEqual(len(staff_view.context['other_projects']), 4)
+        self.assertEqual(len(staff_view.context['other_projects']), 3)
         self.assertContains(staff_view, 'badge-draft')
 
     def test_staff_can_preview_a_draft(self):
-        Project.objects.filter(slug='campus-skillswap').update(is_published=False)
+        Project.objects.filter(slug='movie-trailer').update(is_published=False)
         self.client.force_login(self.staff)
-        response = self.client.get(reverse('portfolio:project_detail', args=['campus-skillswap']))
+        response = self.client.get(reverse('portfolio:project_detail', args=['movie-trailer']))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Only you can see this note')
         self.assertContains(response, 'Edit in admin')
 
     def test_visitors_never_see_staff_tools(self):
-        response = self.client.get(reverse('portfolio:project_detail', args=['ai-chatbot']))
+        response = self.client.get(reverse('portfolio:project_detail', args=['machine-learning']))
         self.assertNotContains(response, 'Edit in admin')
         self.assertNotContains(response, 'Log out')
 
@@ -131,7 +132,7 @@ class PortfolioPageTests(TestCase):
 
     def test_seo_tags(self):
         response = self.client.get(reverse('portfolio:project_detail', args=['machine-learning']))
-        self.assertContains(response, '<title>Machine Learning · Carlos Alvarado</title>', html=False)
+        self.assertContains(response, '<title>Machine Learning: Handwritten Digit Recognition · Carlos Alvarado</title>', html=False)
         self.assertContains(response, '<meta name="description"')
         self.assertContains(response, 'rel="canonical"')
 
@@ -159,3 +160,40 @@ class AuthenticationTests(TestCase):
     def test_admin_requires_login(self):
         response = self.client.get('/admin/')
         self.assertEqual(response.status_code, 302)
+
+
+class ProjectVideoTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_portfolio', stdout=StringIO())
+
+    def test_youtube_links_become_a_privacy_enhanced_player(self):
+        project = Project.objects.get(slug='movie-trailer')
+        for link in ('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', 'https://youtu.be/dQw4w9WgXcQ',
+                     'https://youtube.com/shorts/dQw4w9WgXcQ', 'https://m.youtube.com/watch?v=dQw4w9WgXcQ'):
+            with self.subTest(link=link):
+                project.video_url = link
+                project.full_clean()
+                self.assertEqual(project.video_embed_url, 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0')
+
+    def test_other_links_are_rejected(self):
+        project = Project.objects.get(slug='movie-trailer')
+        for link in ('https://vimeo.com/123', 'https://www.youtube.com/watch?v=short',
+                     'https://evil.example/youtube.com/watch?v=dQw4w9WgXcQ'):
+            with self.subTest(link=link):
+                project.video_url = link
+                with self.assertRaises(ValidationError):
+                    project.full_clean()
+                self.assertEqual(project.video_embed_url, '')
+
+    def test_video_plays_on_the_project_page(self):
+        Project.objects.filter(slug='movie-trailer').update(video_url='https://youtu.be/dQw4w9WgXcQ')
+        response = self.client.get(reverse('portfolio:project_detail', args=['movie-trailer']))
+        self.assertContains(response, 'src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0"')
+        self.assertContains(response, 'allowfullscreen')
+
+    def test_no_player_without_a_video(self):
+        Project.objects.filter(slug='movie-trailer').update(video_url='')
+        response = self.client.get(reverse('portfolio:project_detail', args=['movie-trailer']))
+        self.assertNotContains(response, 'youtube-nocookie.com')
+

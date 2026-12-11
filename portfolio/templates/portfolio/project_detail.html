@@ -61,6 +61,13 @@
   {# --- Case study body + sidebar --- #}
   <div class="wrap case-layout">
     <div>
+      {% if project.video_embed_url %}
+        <div class="case-video">
+          <iframe src="{{ project.video_embed_url }}" title="{{ project.title }} (video)" loading="lazy"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      {% endif %}
       {% if project.description %}
         <div class="case-overview">{% include "portfolio/partials/_rich_text.html" with text=project.description %}</div>
       {% endif %}

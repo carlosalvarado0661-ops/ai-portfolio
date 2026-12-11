@@ -112,7 +112,7 @@ class ProjectAdmin(admin.ModelAdmin):
             ),
         }),
         ('Screenshot and links', {
-            'fields': ('cover_preview', 'cover_image', 'cover_image_alt', 'github_url', 'demo_url'),
+            'fields': ('cover_preview', 'cover_image', 'cover_image_alt', 'video_url', 'github_url', 'demo_url'),
         }),
         ('Publishing', {
             'fields': ('is_published', 'is_featured', 'needs_review', 'display_order', 'created_at', 'updated_at'),

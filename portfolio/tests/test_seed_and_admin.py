@@ -17,16 +17,20 @@ def seed():
 
 
 class SeedCommandTests(TestCase):
-    def test_creates_the_six_required_course_projects(self):
+    def test_creates_the_five_required_course_projects_in_the_instructors_order(self):
         seed()
         course = Project.objects.filter(project_type=Project.ProjectType.COURSE, is_published=True)
-        required = ['ai-chatbot', 'n8n-agent-workflow', 'langchain-agent', 'ai-studio-media',
-                    'machine-learning', 'campus-skillswap']
+        required = ['ace-handy-man-services', 'langchain-agent', 'movie-trailer', 'machine-learning', 'gigo-sports']
         self.assertEqual(
-            list(course.values_list('slug', flat=True)), required + ['ace-handy-man-services', 'learning-log'],
+            list(course.values_list('slug', flat=True)), required + ['n8n-agent-workflow', 'learning-log'],
         )
-        self.assertEqual(Project.objects.filter(is_featured=True).count(), 3)
+        self.assertEqual(
+            list(Project.objects.filter(is_featured=True).values_list('slug', flat=True)),
+            ['ace-handy-man-services', 'langchain-agent', 'gigo-sports'],
+        )
         self.assertTrue(all(p.needs_review for p in course))
+        # The chatbot is a site assistant, not a project; Campus SkillSwap is not on the list.
+        self.assertFalse(Project.objects.filter(slug__in=['ai-chatbot', 'campus-skillswap']).exists())
 
     def test_running_twice_changes_nothing(self):
         seed()
@@ -36,9 +40,9 @@ class SeedCommandTests(TestCase):
 
     def test_never_overwrites_edits_even_after_renaming(self):
         seed()
-        project = Project.objects.get(slug='ai-chatbot')
-        project.title = 'Customer Support Chatbot'
-        project.slug = 'customer-support-chatbot'
+        project = Project.objects.get(slug='machine-learning')
+        project.title = 'Digit Recognition'
+        project.slug = 'digit-recognition'
         project.business_problem = 'My real text.'
         project.save()
         profile = Profile.load()
@@ -49,7 +53,7 @@ class SeedCommandTests(TestCase):
         seed()
 
         course = Project.objects.filter(project_type=Project.ProjectType.COURSE)
-        self.assertEqual(course.count(), 8)  # no duplicate for the renamed slug
+        self.assertEqual(course.count(), 7)  # no duplicate for the renamed slug
         project.refresh_from_db()
         self.assertEqual(project.business_problem, 'My real text.')
         profile = Profile.load()
@@ -65,10 +69,10 @@ class SeedCommandTests(TestCase):
         )
         self.assertFalse(drafts.filter(is_published=True).exists())
 
-    def test_gigo_sports_is_a_published_independent_project(self):
+    def test_gigo_sports_is_the_required_pickleball_project(self):
         seed()
         gigo = Project.objects.get(slug='gigo-sports')
-        self.assertEqual(gigo.project_type, Project.ProjectType.INDEPENDENT)
+        self.assertEqual(gigo.project_type, Project.ProjectType.COURSE)
         self.assertTrue(gigo.is_published)
         self.assertEqual(gigo.demo_url, 'https://gigo-sports.onrender.com/')
         self.assertIn('Django', gigo.skills.values_list('name', flat=True))
@@ -99,7 +103,7 @@ class SeedCommandTests(TestCase):
 
     def test_case_studies_have_no_placeholders_left(self):
         seed()
-        for slug in ('gigo-sports', 'learning-log'):
+        for slug in ('gigo-sports', 'learning-log', 'langchain-agent', 'machine-learning', 'movie-trailer'):
             project = Project.objects.get(slug=slug)
             for field in ('business_problem', 'solution_overview', 'tools_used', 'key_features',
                           'contribution', 'challenge', 'lessons_learned', 'business_value'):
@@ -109,13 +113,40 @@ class SeedCommandTests(TestCase):
 
     def test_live_site_screenshots_become_cover_images(self):
         seed()
-        for slug in ('gigo-sports', 'learning-log'):
+        for slug in ('gigo-sports', 'learning-log', 'machine-learning'):
             project = Project.objects.get(slug=slug)
             with self.subTest(slug=slug):
                 self.assertEqual(project.cover_image.name, f'projects/covers/{slug}.png')
                 self.assertTrue(project.cover_image.storage.exists(project.cover_image.name))
                 self.assertTrue(project.cover_image_alt)
                 self.assertTrue(settings.MEDIA_ROOT.startswith(tempfile.gettempdir()))  # never the real media/
+
+    def test_ml_project_gets_its_scripts_charts_as_screenshots_once(self):
+        seed()
+        project = Project.objects.get(slug='machine-learning')
+        names = [image.image.name for image in project.images.all()]
+        self.assertEqual(names, ['projects/screenshots/machine-learning-digits.png',
+                                 'projects/screenshots/machine-learning-confusion-matrix.png'])
+        self.assertTrue(all(image.alt_text and image.caption for image in project.images.all()))
+        project.images.last().delete()  # removed in the admin: not brought back
+        seed()
+        self.assertEqual(project.images.count(), 1)
+
+    def test_movie_trailer_plays_its_youtube_video_with_its_own_images(self):
+        seed()
+        project = Project.objects.get(slug='movie-trailer')
+        self.assertEqual(project.video_embed_url, 'https://www.youtube-nocookie.com/embed/-qLrx38rNhk?rel=0')
+        self.assertEqual(project.cover_image.name, 'projects/covers/movie-trailer.jpg')
+        self.assertEqual(
+            [image.image.name.rsplit('/', 1)[1] for image in project.images.all()],
+            ['movie-trailer-hero-poster.jpg', 'movie-trailer-world-poster.jpg', 'movie-trailer-mystery-poster.jpg'],
+        )
+
+    def test_langchain_page_describes_the_job_search_agent(self):
+        seed()
+        project = Project.objects.get(slug='langchain-agent')
+        self.assertEqual(project.title, 'LangChain Job Search Agent')
+        self.assertIn('Adzuna', project.solution_overview)
 
     def test_a_cleared_cover_is_not_brought_back(self):
         seed()

@@ -18,7 +18,7 @@ from django.db import models
 from django.urls import reverse
 
 from . import n8n
-from .validators import IMAGE_VALIDATORS, PDF_VALIDATORS, validate_workflow_file
+from .validators import IMAGE_VALIDATORS, PDF_VALIDATORS, validate_workflow_file, validate_youtube_url, youtube_id
 
 PLACEHOLDER_PREFIX = '[Placeholder'
 
@@ -97,6 +97,10 @@ class Project(models.Model):
     cover_image_alt = models.CharField(max_length=200, blank=True, help_text='Describe the screenshot for screen readers.')
     github_url = models.URLField('GitHub URL', blank=True)
     demo_url = models.URLField('live demo URL', blank=True)
+    video_url = models.URLField(
+        'video (YouTube link)', blank=True, validators=[validate_youtube_url],
+        help_text='Optional. A YouTube link (public or unlisted); the video plays at the top of the case study.',
+    )
 
     # Publishing
     is_featured = models.BooleanField('featured on home page', default=False)
@@ -133,6 +137,12 @@ class Project(models.Model):
     @property
     def cover_url(self):
         return self.cover_image.url if self.cover_image else ''
+
+    @property
+    def video_embed_url(self):
+        """Privacy-enhanced YouTube player URL for video_url, or ''."""
+        video = youtube_id(self.video_url)
+        return f'https://www.youtube-nocookie.com/embed/{video}?rel=0' if video else ''
 
     def tag_list(self):
         return [tag.strip() for tag in self.tech_tags.split(',') if tag.strip()]

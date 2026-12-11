@@ -1,6 +1,6 @@
 # Final project requirements checklist
 
-Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, matched to where this site meets it.
+Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, matched to where this site meets it. The project list follows the instructor's clarification for Django Project III (December 2026): five projects plus a Chatbase assistant that answers questions about Carlos.
 
 **Status:** ✅ done in code · ✍️ done in code, but the content still needs Carlos's real text or files · ⏳ waiting for approval to publish
 
@@ -25,22 +25,20 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 | Templates | ✅ | `templates/base.html` (inheritance), page templates, reusable partials in `portfolio/templates/portfolio/partials/` |
 | Authentication where appropriate | ✅ | `accounts/` staff sign-in and sign-out; drafts visible only to staff; "Edit in admin" shortcuts; Django admin login; no public registration |
 
-## Required projects (each with its own detail page)
+## Required projects (the instructor's list, in his order)
 
 | Project | Status | Detail page |
 |---|---|---|
-| Chatbot Project | ✅ ✍️ | `/projects/ai-chatbot/` |
-| n8n Agent Workflow Project (the n8n Job Search Agent) | ✅ ✍️ | `/projects/n8n-agent-workflow/`: also has the interactive workflow viewer, the sanitized JSON download and the demo chat |
-| LangChain Agent Project | ✅ ✍️ | `/projects/langchain-agent/` |
-| Google AI Studio Media Project | ✅ ✍️ | `/projects/ai-studio-media/` |
-| Machine Learning Project (scikit-learn) | ✅ ✍️ | `/projects/machine-learning/` |
-| Campus SkillSwap Django Project | ✅ ✍️ | `/projects/campus-skillswap/` |
+| Chatbot (Chatbase), on the site, not as a project: answers visitors' questions about Carlos | ⏳ | Waiting for Carlos's Chatbase agent. The old "AI Chatbot" project page is unpublished. |
+| n8n Agent Workflow Project: the ACE Handy Man midterm | ✅ ✍️ | `/projects/ace-handy-man-services/`: interactive workflow viewer and sanitized JSON download |
+| LangChain Agent Project: the job search agent built in class | ✅ | `/projects/langchain-agent/`, written from `Documents/Langchain_job_search` |
+| Movie Trailer Project: "The 20th Name" | ✅ | `/projects/movie-trailer/`: plays the YouTube trailer; written from Carlos's class deck; title card as cover, the three posters as screenshots |
+| Machine Learning Project: handwritten digits 0-9 with a confusion matrix | ✅ | `/projects/machine-learning/`, written from `ml/ml1.py`; cover and screenshots are that script's own charts |
+| Pickleball Project | ✅ | `/projects/gigo-sports/` (GIGO Sports), linking to its live site |
 
-All six are created by `python manage.py seed_portfolio` and are published. They are listed first on the Projects page.
+All five are created by `python manage.py seed_portfolio`, published, and listed first on the Projects page. Two real extras follow them: the **n8n Job Search Agent** (`/projects/n8n-agent-workflow/`, with its viewer, download and demo chat) and **Learning Log** (`/projects/learning-log/`). Campus SkillSwap, which is not on the list, is no longer seeded.
 
-A seventh course project, the **ACE Handy Man Multi-Agent Workflow** (the AI course midterm, `/projects/ace-handy-man-services/`), is listed after the six required ones, with its own workflow viewer and JSON download. Both n8n projects are in the **AI & Automation** category. An eighth, **Learning Log** (`/projects/learning-log/`), links to its live Render site; its GitHub repository is private, so the page has no GitHub link.
-
-✍️ marks the parts that need Carlos's input. Tools, features and the solution overview of the LangChain, Machine Learning and n8n projects were filled in from their source code and workflow files. Every other field is a clearly marked placeholder for Carlos to write.
+✍️ marks the parts that need Carlos's input. The role, challenge and lessons of the LangChain, Machine Learning, Movie Trailer and GIGO Sports pages were drafted from their code and commit history: Carlos should read them and untick *needs review*.
 
 ## Project detail page structure
 
@@ -95,7 +93,7 @@ The page also includes a solution overview (section 02) and business value (sect
 
 ## Beyond the assignment (optional)
 
-**GIGO Sports** (independent, `/projects/gigo-sports/`) is published under "Professional & Independent Projects", with links to its live Render site and its GitHub repository. Its content comes from its own README, brief, code and git history. GIGO Sports and Learning Log use screenshots of their own live sites as cover images (taken 2026-12-08, stored in `portfolio/seed_media/covers/` and attached by `seed_portfolio`). Their role, challenge and lessons sections were drafted from the code and commit history: Carlos should read and adjust them, then untick *needs review*. The GitHub repository is private, so make it public (or remove the link in the admin) before the interview: visitors see a 404 page until then.
+**GIGO Sports** (`/projects/gigo-sports/`, now the required Pickleball project) links to its live Render site and its GitHub repository. Its content comes from its own README, brief, code and git history. GIGO Sports and Learning Log use screenshots of their own live sites as cover images (taken 2026-12-08, stored in `portfolio/seed_media/covers/` and attached by `seed_portfolio`). Their role, challenge and lessons sections were drafted from the code and commit history: Carlos should read and adjust them, then untick *needs review*. The GitHub repository is private, so make it public (or remove the link in the admin) before the interview: visitors see a 404 page until then.
 
 The following three projects exist as **unpublished drafts**, so visitors never see them:
 - Fundación Kinal: RFID Attendance System, AI Meeting Intelligence (FastAPI, Ollama, Docker), Library Management System (microservices, REST APIs)
@@ -117,7 +115,7 @@ Complete each draft in the admin, then tick *published* to list it under "Profes
 ## Before the mock interview: content to add in `/admin/`
 
 1. **Profile:** upload the headshot and résumé PDF; add your LinkedIn URL and public email; write the short bio, introduction, entrepreneurial interests and approach.
-2. **Each course project (the six required ones and ACE Handy Man):** replace every `[Placeholder …]` text, upload a cover screenshot (and more in the screenshot table), add GitHub or demo links, then untick *needs review*. For the two n8n projects, the role, challenge and lessons sections still need your words.
+2. **Each course project:** replace every `[Placeholder …]` text, upload a cover screenshot (and more in the screenshot table), add GitHub or demo links, then untick *needs review*. For the two n8n projects, the role, challenge and lessons sections still need your words.
 3. **Timeline:** fill in role, dates and bullets for Kumho Tire Mexico, Fundación Kinal and MIZPA S.A. / Vital Car Service, then tick *published*. Add certifications if you have any.
 4. **Skills:** review the suggested list and delete or add skills as needed.
 5. **Optional, about a week before:** turn on the live Job Search Agent demo with the n8n Cloud trial (`docs/N8N_LIVE_DEMO.md`).
@@ -127,7 +125,7 @@ Complete each draft in the admin, then tick *published* to list it under "Profes
 - `manage.py check`: no issues
 - `manage.py check --deploy` with the production settings: no issues (three checks silenced on purpose, as explained in `settings.py`)
 - `manage.py makemigrations --check`: no missing migrations
-- `manage.py test`: 115 tests pass
+- `manage.py test`: 122 tests pass
 - `collectstatic` with WhiteNoise's manifest storage: succeeds
 - Production-mode smoke test:
   - HTTP redirects to HTTPS

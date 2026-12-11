@@ -46,200 +46,28 @@ def _placeholders(**overrides):
     return fields
 
 
-# --- The six required course projects -------------------------------------------
+# --- The five required course projects ------------------------------------------
+# The instructor's list for Django Project III, in his order. The chatbot on that list is
+# not a project page: it is a Chatbase assistant that answers questions about Carlos.
+
+GIGO_CONTRIBUTION = (
+    "I turned a pickleball director's needs into a detailed product brief: the playing formats, the weekly "
+    'planner rules, event roles, and a set of acceptance tests the app had to pass. I then built the app in '
+    'milestones with Claude as my AI coding partner, tested each milestone against those scenarios, made the '
+    'product decisions, and deployed it to Render with PostgreSQL.'
+)
+
+GIGO_CHALLENGE = (
+    'Building a schedule the director could trust. Each week has to fit the requested matches into a fixed '
+    'number of courts and hours without double-booking a court, team or player, including players entered in '
+    'two divisions, and some requests simply do not fit.\n\n'
+    'I kept the scheduling rules in a separate, tested Python package, and the generator reports every match '
+    'it cannot place as Unscheduled, with the reason and a concrete fix, instead of dropping it. Changing a week '
+    'after it was published was the second hard part: changes now go through a preview that the director '
+    'publishes or discards, and results already played are never touched.'
+)
 
 COURSE_PROJECTS = [
-    {
-        'slug': 'ai-chatbot',
-        'title': 'AI Chatbot',
-        'summary': 'A conversational AI chatbot built for my AI coursework.',
-        'category': 'ai',
-        'placeholder_icon': 'chat',
-        'tech_tags': 'AI, Chatbot',
-        'is_featured': True,
-        'display_order': 10,
-        **_placeholders(),
-    },
-    {
-        # The required "n8n Agent Workflow" project is the Job Search Agent
-        # (source: n8n_workflows/Job Search.json, published as workflows/job-search-agent.json).
-        'slug': 'n8n-agent-workflow',
-        'title': 'n8n Job Search Agent',
-        'summary': (
-            'An AI career-search agent built in n8n: a student describes their major, interests and '
-            'preferred location in a chat, and the agent searches live US job listings through the Adzuna API.'
-        ),
-        'description': (
-            'The n8n Agent Workflow project for my AI course. A student chats with an AI agent, which turns '
-            'the conversation into searches of current US job listings, returns the matches in a fixed '
-            'format, and saves each listing to a Google Sheet.'
-        ),
-        'category': 'automation',
-        'placeholder_icon': 'workflow',
-        'tech_tags': 'n8n, AI Agents, OpenAI, Adzuna API, Google Sheets',
-        'is_featured': True,
-        'display_order': 20,
-        **_placeholders(
-            business_problem=(
-                'College students looking for internships and entry-level jobs have to translate their major '
-                'and interests into search keywords, search again when nothing comes back, and keep track of '
-                'promising listings on their own.\n\n'
-                'This workflow hands that loop to an AI agent: the student describes what they want in plain '
-                'language, and the agent decides what to search for, broadens the search when needed, and '
-                'keeps a running list of results.'
-            ),
-            solution_overview=(
-                "A chat message starts the workflow. An n8n AI Agent running OpenAI's gpt-4o-mini first makes "
-                "sure it knows the student's major, interests and location, and asks for anything missing. It "
-                "then calls an HTTP Request tool connected to Adzuna's US job search API. The first search "
-                'requires all of the main keywords; if nothing comes back, the agent broadens it with '
-                '"any of these words" terms, and it uses an exact-phrase search only when the student names a '
-                'specific job title. It makes at most two searches, and a Simple Memory node keeps the recent '
-                'conversation so the student can refine the request.\n\n'
-                'A Structured Output Parser forces the answer into a fixed JSON shape: a short reply for the '
-                'chat, plus a list of jobs with ID, title, company, location, salary range, link, posting date '
-                'and description. The reply goes back to the chat, while a Code node splits the job list into '
-                'one item per listing and a Google Sheets node appends each one to a results spreadsheet, '
-                'updating rows that already exist (matched on Job ID) so repeated searches do not create '
-                'duplicates.'
-            ),
-            tools_used=(
-                'n8n 2.35.7 — visual workflow and AI agent builder\n'
-                'Docker Compose — runs n8n locally in a container, with a named volume that keeps '
-                'workflows between restarts\n'
-                'n8n AI Agent — the conversational agent that decides when and how to search\n'
-                'OpenAI gpt-4o-mini — the language model behind the agent\n'
-                'Simple Memory — keeps the recent conversation for follow-up questions\n'
-                'Adzuna Jobs API — live US job listings, called through an HTTP Request tool\n'
-                'Structured Output Parser — returns the reply and the job list as predictable JSON\n'
-                'JavaScript Code node — splits the job list into one item per listing\n'
-                'Google Sheets — stores every listing, matched on Job ID to avoid duplicates'
-            ),
-            key_features=(
-                'Chat interface: students describe themselves in plain language\n'
-                'Asks for the major, interests and location before searching, if any is missing\n'
-                'Search strategy: all keywords first, a broader "any of these words" search if nothing is found, '
-                'exact-phrase search only on request\n'
-                'At most two searches per request, and only listings the API actually returned\n'
-                'Structured results: title, company, location, salary range, link, posting date and description\n'
-                'Results saved to Google Sheets with no duplicates, thanks to Job ID matching'
-            ),
-            business_value=(
-                'Turns a multi-step job search into one conversation, using live listings from a job API '
-                "instead of the model's general knowledge.\n\n"
-                'The agent reports only listings the API returned, each with a link, so every result can be '
-                'checked and followed up.\n\n'
-                'Every listing lands in a Google Sheet without duplicates, which gives the student a ready-made '
-                'tracking list.'
-            ),
-        ),
-    },
-    {
-        'slug': 'langchain-agent',
-        'title': 'LangChain Agent',
-        'summary': (
-            "A conversational assistant built with LangChain's agent framework and an OpenAI chat model, "
-            "running as a command-line chat that keeps the conversation's context."
-        ),
-        'category': 'ai',
-        'placeholder_icon': 'workflow',
-        'tech_tags': 'Python, LangChain',
-        'is_featured': True,
-        'display_order': 30,
-        **_placeholders(
-            solution_overview=(
-                "A Python script creates a LangChain agent around OpenAI's gpt-4.1-mini chat model, with "
-                'temperature set to 0 for consistent answers and a system prompt that tells the assistant '
-                'to understand the user\'s intent and respond directly and professionally.\n\n'
-                'A command-line loop reads each message, sends it to the agent together with the earlier '
-                'conversation, prints the reply, and adds both turns to the chat history, so follow-up '
-                'questions keep their context. Typing "bye" or "exit" ends the session. The OpenAI API key '
-                'is loaded from a .env file instead of being written into the code.'
-            ),
-            tools_used=(
-                'Python — the chat loop and application logic\n'
-                'LangChain — create_agent builds the agent around the chat model\n'
-                "langchain-openai — ChatOpenAI connects LangChain to OpenAI's gpt-4.1-mini\n"
-                'OpenAI API — the language model behind the replies\n'
-                'python-dotenv — loads the API key from a .env file\n'
-                'OpenAI Python SDK — a helper script lists the models available to the API key'
-            ),
-            key_features=(
-                'Interactive command-line chat that runs until the user types "bye" or "exit"\n'
-                'Conversation memory: each request includes the earlier messages, so follow-up questions keep their context\n'
-                'System prompt that keeps answers direct and professional\n'
-                'Temperature 0 for consistent, repeatable answers\n'
-                'API key kept out of the source code in a .env file\n'
-                'Built in two steps: a single-prompt test, then the interactive chat'
-            ),
-        ),
-    },
-    {
-        'slug': 'ai-studio-media',
-        'title': 'AI Studio Media',
-        'summary': 'A generative media project created with Google AI Studio.',
-        'category': 'ai',
-        'eyebrow': 'Generative AI',
-        'placeholder_icon': 'media',
-        'tech_tags': 'Google AI Studio',
-        'display_order': 40,
-        **_placeholders(),
-    },
-    {
-        'slug': 'machine-learning',
-        'title': 'Machine Learning',
-        'summary': (
-            'A scikit-learn classification project that trains k-nearest neighbors models on the Iris '
-            'flower and handwritten Digits datasets and checks their predictions against test data.'
-        ),
-        'category': 'machine-learning',
-        'eyebrow': 'Data Analytics',
-        'placeholder_icon': 'chart',
-        'tech_tags': 'Python, scikit-learn',
-        'display_order': 50,
-        **_placeholders(
-            solution_overview=(
-                'Two Python scripts follow the standard supervised-learning workflow. Each loads a dataset '
-                'that ships with scikit-learn (150 Iris flowers measured across three species, and 8×8 '
-                'images of handwritten digits), splits it into training and test sets with '
-                'train_test_split, fits a KNeighborsClassifier, and predicts the test set.\n\n'
-                'The scripts then compare predicted and expected labels, list every misclassified example, '
-                'and report the accuracy score. The Digits script also uses matplotlib to display a grid of '
-                'sample digit images with their labels.'
-            ),
-            tools_used=(
-                'Python — scripts for each experiment\n'
-                'scikit-learn — built-in datasets, train_test_split, KNeighborsClassifier and accuracy scoring\n'
-                'matplotlib — grid of sample digit images\n'
-                'NumPy — the arrays that hold the features and labels'
-            ),
-            key_features=(
-                'Classifies Iris flowers into three species from four measurements\n'
-                'Recognizes handwritten digits (0–9) from 8×8 pixel images\n'
-                'Train/test split, so each model is evaluated on data it has not seen\n'
-                'Predicted and expected labels compared side by side, using species names\n'
-                'List of every misclassified example for error analysis\n'
-                'Accuracy reported as a percentage\n'
-                'Grid of sample digit images with their labels (matplotlib)'
-            ),
-        ),
-    },
-    {
-        'slug': 'campus-skillswap',
-        'title': 'Campus SkillSwap',
-        'summary': 'Campus SkillSwap, a Django web application built during my AI coursework.',
-        'category': 'web-development',
-        'placeholder_icon': 'web',
-        'tech_tags': 'Django, SQL',
-        'display_order': 60,
-        **_placeholders(),
-    },
-]
-
-
-# --- Other course projects: published, listed after the six required ones ---------
-
-ADDITIONAL_COURSE_PROJECTS = [
     {
         # The AI course midterm (source: n8n_workflows/MidTerm2.json, published as
         # workflows/ace-handy-man-services.json). Every fact below comes from that file.
@@ -250,7 +78,8 @@ ADDITIONAL_COURSE_PROJECTS = [
             'three proposed appointment times, and flags unclear requests for human review.'
         ),
         'description': (
-            'The midterm project for my AI course, built around the ACE Handy Man Services scenario. Four AI '
+            'The n8n Agent Workflow project and midterm for my AI course, built around the ACE Handy Man '
+            'Services scenario. Four AI '
             'agents split the work of handling a customer request: intake, pricing, scheduling and the '
             'customer email.'
         ),
@@ -258,7 +87,8 @@ ADDITIONAL_COURSE_PROJECTS = [
         'eyebrow': 'Multi-agent automation',
         'placeholder_icon': 'workflow',
         'tech_tags': 'n8n, Multi-Agent AI, OpenAI, Google Sheets, Gmail',
-        'display_order': 70,
+        'is_featured': True,
+        'display_order': 10,
         **_placeholders(
             business_problem=(
                 'A handyman business receives service requests as free text: customers describe the problem '
@@ -318,6 +148,435 @@ ADDITIONAL_COURSE_PROJECTS = [
         ),
     },
     {
+        # Source: ../../Langchain_job_search (README, main.py, job_agent/, preferences.yaml).
+        # The job-search agent built in class, as the instructor's list describes it.
+        'slug': 'langchain-agent',
+        'title': 'LangChain Job Search Agent',
+        'summary': (
+            'A Python AI agent built with LangChain that searches live job listings on the Adzuna API for the '
+            'titles, places and job types I want, drops poor matches, and saves the rest to an Excel file.'
+        ),
+        'description': (
+            'The LangChain Agent project from my AI course, built in class. It runs from the command line, '
+            'from either a preferences file or a request typed in plain English.'
+        ),
+        'category': 'ai',
+        'eyebrow': 'AI agent',
+        'placeholder_icon': 'workflow',
+        'tech_tags': 'Python, LangChain, OpenAI, Adzuna API, Excel',
+        'is_featured': True,
+        'display_order': 20,
+        **_placeholders(
+            business_problem=(
+                'Job hunting means running the same searches over and over across job titles, cities and job '
+                'types, reading listings that do not fit, and copying the good ones into a tracking list by '
+                'hand. Application deadlines are also rarely shown in a consistent place.'
+            ),
+            solution_overview=(
+                'My preferences live in a YAML file: job titles, locations (including remote), job types such '
+                'as full-time or internship, words the description should mention, words that rule a job out, '
+                'and optional salary and posting-age limits. A request can also be typed in plain English with '
+                '--ask.\n\n'
+                "A LangChain agent (create_agent, using OpenAI's gpt-4o-mini by default) has two tools. "
+                'search_jobs calls the Adzuna job search API for one title, location and job type at a time, '
+                'cleans each listing, labels its job type, and looks for an application deadline in the '
+                'description. save_jobs_to_excel writes the jobs the agent decides to keep into an Excel sheet. '
+                'The system prompt tells the agent to run one search per combination, retry once with a broader '
+                'search when nothing comes back, drop clear mismatches, and never invent jobs or IDs. The agent '
+                'passes only job IDs to the save tool, so it never retypes a listing.\n\n'
+                'Each run adds new jobs to jobs.xlsx and skips the ones already saved. A --no-llm mode runs the '
+                'same searches directly, without the AI.'
+            ),
+            tools_used=(
+                'Python — the command-line app and the search logic\n'
+                'LangChain — create_agent, the @tool decorator and init_chat_model\n'
+                'OpenAI gpt-4o-mini — the default model, changeable with LLM_MODEL\n'
+                'Adzuna Jobs API — live job listings, called with requests\n'
+                'openpyxl — writes and updates the Excel file\n'
+                'PyYAML — reads the preferences file\n'
+                'python-dotenv — keeps the API keys in a .env file, out of the code'
+            ),
+            key_features=(
+                'Preferences file for job titles, locations, job types, keywords, exclusions, salary and posting age\n'
+                'Plain-English requests with --ask\n'
+                'One search per title, location and job type, with one broader retry when nothing is found\n'
+                'The agent drops clear mismatches, such as the wrong seniority or field\n'
+                'Internships found by keyword, since Adzuna has no internship filter\n'
+                'Application deadlines read from the job description when one is listed\n'
+                'Excel output: title, company, location, job type, due date, salary, description, dates and apply link\n'
+                'Each run adds only new jobs; jobs already saved are skipped\n'
+                '--no-llm mode that runs the same searches without AI'
+            ),
+            business_value=(
+                'Turns a repetitive search routine into one command and leaves a tidy, de-duplicated spreadsheet '
+                'of real listings, each with an apply link.\n\n'
+                'Because the save tool only accepts IDs that a search actually returned, every row in the '
+                'spreadsheet is a genuine listing, not something the model made up.'
+            ),
+            contribution=(
+                'I built the agent in class by directing an AI coding assistant. My prompt cast it as an AI agent '
+                'developer and asked for a LangChain job-search agent in a virtual environment that uses the Adzuna '
+                'API and saves matching jobs to Excel, filtered by location, job title, description, job type and '
+                "application due date. I kept a log of each prompt, the AI's response and the outcome.\n\n"
+                'I then connected the Adzuna and OpenAI keys, ran the agent, and set it up for my own search: data '
+                'analyst and software engineer roles in Austin and remote, full-time and internships, mentioning '
+                'Python or SQL.'
+            ),
+            challenge=(
+                'The Adzuna API does not give everything the search needed: it has no application-deadline '
+                'field, no internship filter, and only a short snippet of each description.\n\n'
+                'The code works around it. Internship searches include the word "intern", and each result is '
+                'confirmed from its title and description. Deadlines are read from the description with a '
+                'pattern that recognizes phrases such as "apply by" or "closing date" followed by a date; jobs '
+                'without one are marked "Not specified" instead of guessed.'
+            ),
+            lessons_learned=(
+                'An agent is only as good as its tools: small tools with clear names, arguments and descriptions '
+                'make it behave predictably.\n\n'
+                'Passing IDs instead of whole listings keeps the model from retyping, and possibly changing, '
+                'the data.\n\n'
+                'A prompt rule such as "never invent jobs" is stronger when the code enforces it too: the save '
+                'tool ignores IDs it has not seen.\n\n'
+                'A mode without AI makes it easy to tell an API problem from an agent problem.'
+            ),
+        ),
+    },
+    {
+        # Source: Carlos's class deck "The 20th Name" (story, characters, posters, prompt revisions),
+        # the trailer he published on YouTube, and the clip files in his Downloads folder.
+        'slug': 'movie-trailer',
+        'title': 'The 20th Name: AI Movie Trailer',
+        'summary': (
+            'A trailer for "The 20th Name: Some Names Never Die", an original horror, mystery and adventure '
+            "story set at Baylor, created entirely with generative AI images and video."
+        ),
+        'description': (
+            'The movie trailer project from my AI course, made in class with two classmates. We wrote the story '
+            'and characters, designed three posters, and generated every scene with AI video tools.'
+        ),
+        'category': 'ai',
+        'eyebrow': 'Generative AI video',
+        'placeholder_icon': 'media',
+        'tech_tags': 'Generative AI, AI video, Prompt engineering, ElevenLabs, Hailuo',
+        'video_url': 'https://youtu.be/-qLrx38rNhk',
+        'display_order': 30,
+        **_placeholders(
+            business_problem=(
+                'Studios and small creators need posters and trailers to pitch a story long before it is filmed, '
+                'and making them the traditional way takes actors, crews, locations and a budget.\n\n'
+                'The challenge was to pitch an original movie convincingly with generative AI alone, while keeping '
+                'the three main characters recognizable from one image and scene to the next.'
+            ),
+            solution_overview=(
+                'We started by developing the movie itself: the title, a horror, mystery and adventure genre, and '
+                'a one-sentence premise. Three college students find a mysterious 100-year-old class photo that '
+                'leads them through a series of adventures and ruins, until they realize the hunt is connected '
+                'to the disappearance of their classmates, with a final plot twist. The story begins with a '
+                "scavenger hunt on Baylor's campus and moves to a hidden catacomb beneath it, for a young-adult "
+                'audience, in a historic, mysterious, claustrophobic and suspenseful style.\n\n'
+                'That brief became the context for every prompt. Each of the three characters has a role: the '
+                'puzzle solver, the skeptic, and the adventurer, which I play. We generated three posters (the hero, '
+                'world and mystery posters), each showing all three characters in a different place, using '
+                'reference photos so their faces stayed accurate. Then we generated the scenes as short AI video '
+                'clips and put them together into the trailer.'
+            ),
+            tools_used=(
+                'Prompt engineering — a written movie brief reused as context in every prompt\n'
+                'AI image generation — the title card and three posters, from reference photos of the cast\n'
+                'ElevenLabs (Gemini Omni Flash video model) — video clips for the trailer scenes\n'
+                'Hailuo 03 — video clips, including the reveal scene\n'
+                'YouTube — hosts the finished trailer'
+            ),
+            key_features=(
+                'An original story, characters and setting, developed before anything was generated\n'
+                'Three posters (hero, world and mystery), each with all three characters\n'
+                'Characters kept consistent across the posters and video scenes\n'
+                'A title card with the tagline "Some Names Never Die"\n'
+                "A trailer that moves from Baylor's campus to an underground catacomb\n"
+                'Documented prompt revisions: what went wrong and how the prompt fixed it'
+            ),
+            business_value=(
+                'Generative AI can turn a pitch into marketing material that an audience can react to before '
+                'any money is spent on production: posters, a title card and a trailer.\n\n'
+                'It also shows the limits. Consistent characters and exact compositions still take careful '
+                'prompting and a human check of every result.'
+            ),
+            contribution=(
+                'I made the trailer in class with two classmates, and I play Carlos, the adventurer. Together we '
+                'developed the story and characters, wrote and revised the prompts, generated the posters and '
+                'video scenes, and put the trailer together.'
+            ),
+            challenge=(
+                'Getting the AI to follow the brief exactly. Our first poster prompt asked for three posters in '
+                'different locations, and the results were not quite right. The revised prompt included the whole '
+                'movie brief and described one poster in detail: the tunnel, a wall of faces and names, which '
+                'characters look at it, the books, maps and lanterns, the exact title and credit, an eerie mood, '
+                'and faces "extremely accurate" to the reference photos.\n\n'
+                'In one video scene, asking for "the main characters" looking at the class photo added a fourth '
+                'person who also looked like me. Asking for "the three main characters" and "only three people in '
+                'the frame" fixed it.'
+            ),
+            lessons_learned=(
+                'Context matters most: giving the model the full movie brief worked far better than a short '
+                'request.\n\n'
+                'Say what must not happen as clearly as what should, for example "only three people in the frame".\n\n'
+                'Reference photos and repeated instructions keep characters consistent, but every result still '
+                'needs a human check.\n\n'
+                'Planning the story first made every later prompt easier to write.'
+            ),
+        ),
+    },
+    {
+        # Source: ../ml/ml1.py (Carlos's own script; the other files there are the class exercises).
+        # The cover and screenshot are that script's own output, saved on 2026-12-10.
+        'slug': 'machine-learning',
+        'title': 'Machine Learning: Handwritten Digit Recognition',
+        'summary': (
+            'A scikit-learn classification model that learns to recognize handwritten digits from 0 to 9, with '
+            'a confusion matrix that shows which digits it still confuses.'
+        ),
+        'description': 'The machine learning classification project from my AI course.',
+        'category': 'machine-learning',
+        'eyebrow': 'Machine learning',
+        'placeholder_icon': 'chart',
+        'tech_tags': 'Python, scikit-learn, pandas, seaborn, matplotlib',
+        'display_order': 40,
+        **_placeholders(
+            business_problem=(
+                'Many business processes still start with handwriting: forms, checks and delivery slips. Before '
+                'a model can read them, it has to learn from labelled examples, be tested on examples it has '
+                'never seen, and show where it makes mistakes, not just its overall score.'
+            ),
+            solution_overview=(
+                "The script loads scikit-learn's Digits dataset: 1,797 handwritten digits, each an 8×8 grayscale "
+                'image stored as 64 pixel values together with its correct label. It draws a grid of sample digits '
+                'with matplotlib, splits the data into a training set and a test set with train_test_split, and '
+                'trains a k-nearest neighbors classifier, which labels a new image by comparing it with the most '
+                'similar images it has seen.\n\n'
+                'The model then predicts the test set. The script compares predicted and expected digits, lists '
+                'every wrong prediction, prints the accuracy, and builds a confusion matrix: a 10×10 table of '
+                'actual against predicted digits, drawn as a seaborn heatmap. Any number off the diagonal shows '
+                'exactly which digits the model mixes up and needs more training on.'
+            ),
+            tools_used=(
+                'Python — the script\n'
+                'scikit-learn — the Digits dataset, train_test_split, KNeighborsClassifier, accuracy and '
+                'confusion_matrix\n'
+                'pandas — puts the confusion matrix in a labelled table\n'
+                'seaborn — draws the confusion matrix as a heatmap\n'
+                'matplotlib — the grid of sample digits'
+            ),
+            key_features=(
+                'Recognizes handwritten digits from 0 to 9 in 8×8 pixel images\n'
+                'Grid of sample digits with their labels\n'
+                'Train/test split, so the model is graded on images it has never seen\n'
+                'Predicted and expected digits compared side by side\n'
+                'List of every misclassified digit\n'
+                'Accuracy score\n'
+                'Confusion matrix heatmap showing which digits get confused'
+            ),
+            business_value=(
+                'It shows the loop a business needs before trusting a model: train it, test it on new data, and '
+                'study the errors. The confusion matrix turns "how accurate is it?" into "which cases need more '
+                'examples or a human check?", which is where improvement effort should go.'
+            ),
+            contribution=(
+                'I wrote the digit-recognition script in class, following the classification workflow we covered: '
+                'loading and visualizing the data, splitting it, training the model, predicting, and evaluating '
+                'it with an accuracy score and a confusion matrix.'
+            ),
+            challenge=(
+                'Getting the evaluation step to run. My first version stopped before the confusion matrix because '
+                'of a misspelled import (sklearm), a malformed pandas import, and chart objects used under names '
+                'that were never defined; the sample grid was also redrawn inside the loop. Working through the '
+                'error messages one at a time, with an AI assistant, got the heatmap working.\n\n'
+                'The matrix then showed where the model struggles: 8 was the digit it confused most, reading some '
+                '8s as 1, 2, 3 or 9.'
+            ),
+            lessons_learned=(
+                'Accuracy alone hides where a model fails; the confusion matrix shows which digits get confused '
+                'and where more training examples would help.\n\n'
+                'A model has to be tested on data it has not seen, or its score means nothing.\n\n'
+                'k-nearest neighbors is easy to explain: it labels a digit by comparing it with the most similar '
+                'examples it has stored.\n\n'
+                'Run a script from start to finish early: one typo in an import can stop the whole analysis.'
+            ),
+        ),
+    },
+    {
+        'slug': 'gigo-sports',
+        'title': 'GIGO Sports',
+        'summary': (
+            'A Django web app for running pickleball multiweek leagues and tournaments: a weekly league '
+            'planner for directors, a phone-first Join flow for players, and live scores and standings '
+            'for spectators.'
+        ),
+        'description': (
+            'Built for a pickleball director who runs tournaments and multiweek leagues. It started as a copy '
+            'of my Learning Log project, grew to serve multiple clubs, and is live on Render.'
+        ),
+        'category': 'web-development',
+        'eyebrow': 'Sports league web app',
+        'placeholder_icon': 'web',
+        'tech_tags': 'Python, Django, PostgreSQL, JavaScript, Render',
+        'github_url': 'https://github.com/carlosalvarado0661-ops/gigo-sports',
+        'demo_url': 'https://gigo-sports.onrender.com/',
+        'is_featured': True,
+        'display_order': 50,
+        **_placeholders(
+            business_problem=(
+                'A pickleball director wants to decide exactly how much play happens each week within the '
+                'courts and hours available. Players need to find an event, join quickly from their phones, '
+                'see where to play, and follow the standings.\n\n'
+                'The director also needs help on event day: co-admins and scorekeepers who can manage only '
+                'the events they are given, standings that stay correct when a score is fixed, and a way to '
+                'handle substitutions and withdrawals without losing results already played.'
+            ),
+            solution_overview=(
+                'A Django web app with server-rendered pages, responsive CSS and light JavaScript. The scheduling '
+                'and standings logic lives in a separate plain-Python package (competition) with no Django code '
+                'in it, so a future mobile app could reuse the same rules.\n\n'
+                'The heart of the app is the weekly league planner. The director creates a week or copies the '
+                'last one, then sets targets for each division: matches per team, total matches, or both. An '
+                'analysis box explains what the numbers imply as she types, for example "6 teams × 2 each ÷ 2 = '
+                '6 matches", and points out conflicts. Generating a draft builds a schedule that never '
+                'double-books a court, team or player, including players entered in two divisions, and respects '
+                'rest time. Matches that cannot fit are kept as Unscheduled with a concrete suggestion, such as '
+                'extending the end time or using another court. Weeks are published one at a time after a '
+                'publish check.\n\n'
+                'Players see what is live now, what is open for registration and their own events, and join in '
+                'two taps (Join, then Confirm). Join codes, invitation links, QR codes and text-message links '
+                'open an event directly. The same code runs locally on SQLite and on Render with PostgreSQL.'
+            ),
+            tools_used=(
+                'Python and Django — models, views, forms, email login and server-rendered templates\n'
+                'Plain-Python competition package — match targets, pairing, court scheduling, partner rotation, '
+                'standings and playoffs\n'
+                'HTML, CSS and JavaScript — responsive, phone-first pages and live planner previews\n'
+                'SQLite — local development database\n'
+                'PostgreSQL — database on the live site\n'
+                'Render — hosting, set up with a Blueprint (render.yaml)\n'
+                'Gunicorn and WhiteNoise — web server and static files on the live site\n'
+                'segno — QR codes for event invitations\n'
+                'Pillow — player profile photos\n'
+                'Git and GitHub — version control'
+            ),
+            key_features=(
+                'Weekly league planner: set matches per team or total matches and see what they imply, and any '
+                'conflicts, as you type\n'
+                'Schedule generator that never double-books a court, team or player and respects rest time\n'
+                'Matches that cannot fit are kept as Unscheduled with a suggested fix, never silently dropped\n'
+                'Copy last week, edit the copy, and publish one week at a time after a publish check\n'
+                'Fixed-partner doubles and scramble formats, with full partner rotation for scrambles\n'
+                'Round robin plus a single-elimination playoff seeded from the standings\n'
+                'Event-specific roles (organizer, co-admin, scorekeeper, player, spectator) enforced on the server\n'
+                'Two-tap Join flow with join codes, invitation links, QR codes and text-message links\n'
+                '"My next match" view with the time, court, partner and opponents\n'
+                'Court-by-court event-day view with quick score entry\n'
+                'Configurable standings and tie-break rules\n'
+                'Private events that open only with a join code\n'
+                'Can be installed on a phone as a web app'
+            ),
+            business_value=(
+                'The director decides exactly how much play happens each week within her courts and hours, and '
+                'sees why a request does not fit before anything is published. Players can find and join an '
+                'event from their phones and see where to play, and the director can run an entire event from '
+                'the app instead of the Django admin.'
+            ),
+            contribution=GIGO_CONTRIBUTION,
+            challenge=GIGO_CHALLENGE,
+            lessons_learned=(
+                'Clear requirements save time. Defining terms such as meeting, match and round, and writing the '
+                'acceptance tests first, made both the build and the client conversations easier.\n\n'
+                'Business rules belong outside the web pages, where they can be tested on their own and reused '
+                'later, for example by a mobile app.\n\n'
+                'A tool earns trust by explaining itself: when a request does not fit, show why and suggest a fix '
+                'instead of quietly changing it.\n\n'
+                'Measure before making promises. The client\'s "500 users" had to be defined and load-tested, '
+                'and the limits written down.'
+            ),
+        ),
+    },
+]
+
+
+# --- Other course projects: published, listed after the five required ones ---------
+
+ADDITIONAL_COURSE_PROJECTS = [
+    {
+        # An extra n8n project; the required n8n project is ACE Handy Man (instructor's list)
+        # (source: n8n_workflows/Job Search.json, published as workflows/job-search-agent.json).
+        'slug': 'n8n-agent-workflow',
+        'title': 'n8n Job Search Agent',
+        'summary': (
+            'An AI career-search agent built in n8n: a student describes their major, interests and '
+            'preferred location in a chat, and the agent searches live US job listings through the Adzuna API.'
+        ),
+        'description': (
+            'An n8n AI agent I built for my AI course. A student chats with an AI agent, which turns '
+            'the conversation into searches of current US job listings, returns the matches in a fixed '
+            'format, and saves each listing to a Google Sheet.'
+        ),
+        'category': 'automation',
+        'placeholder_icon': 'workflow',
+        'tech_tags': 'n8n, AI Agents, OpenAI, Adzuna API, Google Sheets',
+        'display_order': 60,
+        **_placeholders(
+            business_problem=(
+                'College students looking for internships and entry-level jobs have to translate their major '
+                'and interests into search keywords, search again when nothing comes back, and keep track of '
+                'promising listings on their own.\n\n'
+                'This workflow hands that loop to an AI agent: the student describes what they want in plain '
+                'language, and the agent decides what to search for, broadens the search when needed, and '
+                'keeps a running list of results.'
+            ),
+            solution_overview=(
+                "A chat message starts the workflow. An n8n AI Agent running OpenAI's gpt-4o-mini first makes "
+                "sure it knows the student's major, interests and location, and asks for anything missing. It "
+                "then calls an HTTP Request tool connected to Adzuna's US job search API. The first search "
+                'requires all of the main keywords; if nothing comes back, the agent broadens it with '
+                '"any of these words" terms, and it uses an exact-phrase search only when the student names a '
+                'specific job title. It makes at most two searches, and a Simple Memory node keeps the recent '
+                'conversation so the student can refine the request.\n\n'
+                'A Structured Output Parser forces the answer into a fixed JSON shape: a short reply for the '
+                'chat, plus a list of jobs with ID, title, company, location, salary range, link, posting date '
+                'and description. The reply goes back to the chat, while a Code node splits the job list into '
+                'one item per listing and a Google Sheets node appends each one to a results spreadsheet, '
+                'updating rows that already exist (matched on Job ID) so repeated searches do not create '
+                'duplicates.'
+            ),
+            tools_used=(
+                'n8n 2.35.7 — visual workflow and AI agent builder\n'
+                'Docker Compose — runs n8n locally in a container, with a named volume that keeps '
+                'workflows between restarts\n'
+                'n8n AI Agent — the conversational agent that decides when and how to search\n'
+                'OpenAI gpt-4o-mini — the language model behind the agent\n'
+                'Simple Memory — keeps the recent conversation for follow-up questions\n'
+                'Adzuna Jobs API — live US job listings, called through an HTTP Request tool\n'
+                'Structured Output Parser — returns the reply and the job list as predictable JSON\n'
+                'JavaScript Code node — splits the job list into one item per listing\n'
+                'Google Sheets — stores every listing, matched on Job ID to avoid duplicates'
+            ),
+            key_features=(
+                'Chat interface: students describe themselves in plain language\n'
+                'Asks for the major, interests and location before searching, if any is missing\n'
+                'Search strategy: all keywords first, a broader "any of these words" search if nothing is found, '
+                'exact-phrase search only on request\n'
+                'At most two searches per request, and only listings the API actually returned\n'
+                'Structured results: title, company, location, salary range, link, posting date and description\n'
+                'Results saved to Google Sheets with no duplicates, thanks to Job ID matching'
+            ),
+            business_value=(
+                'Turns a multi-step job search into one conversation, using live listings from a job API '
+                "instead of the model's general knowledge.\n\n"
+                'The agent reports only listings the API returned, each with a link, so every result can be '
+                'checked and followed up.\n\n'
+                'Every listing lands in a Google Sheet without duplicates, which gives the student a ready-made '
+                'tracking list.'
+            ),
+        ),
+    },
+    {
         # Source: ../Learning Log Project(True) (read only, never modified) and its live site.
         'slug': 'learning-log',
         'title': 'Learning Log',
@@ -334,7 +593,7 @@ ADDITIONAL_COURSE_PROJECTS = [
         'placeholder_icon': 'web',
         'tech_tags': 'Python, Django, Bootstrap, Render',
         'demo_url': 'https://learning-log-6lwh.onrender.com/',
-        'display_order': 80,
+        'display_order': 70,
         **_placeholders(
             business_problem=(
                 'People learning several subjects at once need one place to record what they learn, organized '
@@ -480,10 +739,12 @@ WORKFLOW_SHOWCASES = {
 }
 
 
-# --- Cover images -----------------------------------------------------------------
-# Screenshots of each project's own live site, taken 2026-12-08 (portfolio/seed_media/covers/).
-# A project gets its cover only while it has neither a cover image nor alt text, so
-# replacing or clearing it in the admin is never undone.
+# --- Cover images and screenshots ---------------------------------------------------
+# Real images only: screenshots of GIGO Sports' and Learning Log's live sites (taken
+# 2026-12-08), the charts Carlos's own ml1.py draws (saved 2026-12-10) and the title card
+# and posters from his "The 20th Name" class deck, stored in
+# portfolio/seed_media/. A project gets its cover only while it has neither a cover image
+# nor alt text, and its screenshots only while it has none, so admin changes are kept.
 
 COVER_IMAGES = {
     'gigo-sports': (
@@ -495,6 +756,40 @@ COVER_IMAGES = {
         'learning-log.png',
         'The Learning Log live site home page: "Track your learning." with a Register button.',
     ),
+    'movie-trailer': (
+        'movie-trailer.jpg',
+        'Title card: "The 20th Name" in gold letters over a dark stone tunnel, with the tagline "Some Names '
+        'Never Die" and "Produced by Echo Productions".',
+    ),
+    'machine-learning': (
+        'machine-learning.png',
+        'Confusion matrix heatmap of actual against predicted digits 0 to 9. Almost every test digit is on '
+        'the diagonal; the few mistakes are mostly 8s read as other digits.',
+    ),
+}
+
+SCREENSHOTS = {
+    'movie-trailer': [
+        ('movie-trailer-hero-poster.jpg', 'The hero poster: the three characters on campus with the 1926 class photo.',
+         'Movie poster: three students on a campus at sunset holding an old class photo and a compass.'),
+        ('movie-trailer-world-poster.jpg', 'The world poster: the hidden entrance to the catacomb beneath campus.',
+         'Movie poster: three students with lanterns at an ivy-covered stone archway leading underground.'),
+        ('movie-trailer-mystery-poster.jpg', 'The mystery poster: the tunnel wall of old faces and names.',
+         'Movie poster: three students in a lantern-lit tunnel studying a wall covered with old portraits and names.'),
+    ],
+    'machine-learning': [
+        (
+            'machine-learning-digits.png',
+            'Sample handwritten digits from the training data, each labelled with its correct value.',
+            'A grid of 24 handwritten digits, 8 by 8 pixels each, labelled 0 to 9.',
+        ),
+        (
+            'machine-learning-confusion-matrix.png',
+            'Confusion matrix: rows are the actual digits, columns the predicted ones. Numbers off the '
+            'diagonal are mistakes.',
+            'Confusion matrix heatmap of actual against predicted digits 0 to 9.',
+        ),
+    ],
 }
 
 
@@ -603,125 +898,6 @@ DRAFT_PROJECTS = [
 ]
 
 
-# --- Independent projects: published ---------------------------------------------
-# Carlos asked for these to be listed. Facts come from each project's own README,
-# brief, code and git history (../PickleballApp).
-
-GIGO_CONTRIBUTION = (
-    "I turned a pickleball director's needs into a detailed product brief: the playing formats, the weekly "
-    'planner rules, event roles, and a set of acceptance tests the app had to pass. I then built the app in '
-    'milestones with Claude as my AI coding partner, tested each milestone against those scenarios, made the '
-    'product decisions, and deployed it to Render with PostgreSQL.'
-)
-
-GIGO_CHALLENGE = (
-    'Building a schedule the director could trust. Each week has to fit the requested matches into a fixed '
-    'number of courts and hours without double-booking a court, team or player, including players entered in '
-    'two divisions, and some requests simply do not fit.\n\n'
-    'I kept the scheduling rules in a separate, tested Python package, and the generator reports every match '
-    'it cannot place as Unscheduled, with the reason and a concrete fix, instead of dropping it. Changing a week '
-    'after it was published was the second hard part: changes now go through a preview that the director '
-    'publishes or discards, and results already played are never touched.'
-)
-
-INDEPENDENT_PROJECTS = [
-    {
-        'slug': 'gigo-sports',
-        'title': 'GIGO Sports',
-        'summary': (
-            'A Django web app for running pickleball multiweek leagues and tournaments: a weekly league '
-            'planner for directors, a phone-first Join flow for players, and live scores and standings '
-            'for spectators.'
-        ),
-        'description': (
-            'Built for a pickleball director who runs tournaments and multiweek leagues. It started as a copy '
-            'of my Learning Log project, grew to serve multiple clubs, and is live on Render.'
-        ),
-        'category': 'web-development',
-        'eyebrow': 'Sports league web app',
-        'project_type': 'independent',
-        'placeholder_icon': 'web',
-        'tech_tags': 'Python, Django, PostgreSQL, JavaScript, Render',
-        'github_url': 'https://github.com/carlosalvarado0661-ops/gigo-sports',
-        'demo_url': 'https://gigo-sports.onrender.com/',
-        'display_order': 140,
-        **_placeholders(
-            business_problem=(
-                'A pickleball director wants to decide exactly how much play happens each week within the '
-                'courts and hours available. Players need to find an event, join quickly from their phones, '
-                'see where to play, and follow the standings.\n\n'
-                'The director also needs help on event day: co-admins and scorekeepers who can manage only '
-                'the events they are given, standings that stay correct when a score is fixed, and a way to '
-                'handle substitutions and withdrawals without losing results already played.'
-            ),
-            solution_overview=(
-                'A Django web app with server-rendered pages, responsive CSS and light JavaScript. The scheduling '
-                'and standings logic lives in a separate plain-Python package (competition) with no Django code '
-                'in it, so a future mobile app could reuse the same rules.\n\n'
-                'The heart of the app is the weekly league planner. The director creates a week or copies the '
-                'last one, then sets targets for each division: matches per team, total matches, or both. An '
-                'analysis box explains what the numbers imply as she types, for example "6 teams × 2 each ÷ 2 = '
-                '6 matches", and points out conflicts. Generating a draft builds a schedule that never '
-                'double-books a court, team or player, including players entered in two divisions, and respects '
-                'rest time. Matches that cannot fit are kept as Unscheduled with a concrete suggestion, such as '
-                'extending the end time or using another court. Weeks are published one at a time after a '
-                'publish check.\n\n'
-                'Players see what is live now, what is open for registration and their own events, and join in '
-                'two taps (Join, then Confirm). Join codes, invitation links, QR codes and text-message links '
-                'open an event directly. The same code runs locally on SQLite and on Render with PostgreSQL.'
-            ),
-            tools_used=(
-                'Python and Django — models, views, forms, email login and server-rendered templates\n'
-                'Plain-Python competition package — match targets, pairing, court scheduling, partner rotation, '
-                'standings and playoffs\n'
-                'HTML, CSS and JavaScript — responsive, phone-first pages and live planner previews\n'
-                'SQLite — local development database\n'
-                'PostgreSQL — database on the live site\n'
-                'Render — hosting, set up with a Blueprint (render.yaml)\n'
-                'Gunicorn and WhiteNoise — web server and static files on the live site\n'
-                'segno — QR codes for event invitations\n'
-                'Pillow — player profile photos\n'
-                'Git and GitHub — version control'
-            ),
-            key_features=(
-                'Weekly league planner: set matches per team or total matches and see what they imply, and any '
-                'conflicts, as you type\n'
-                'Schedule generator that never double-books a court, team or player and respects rest time\n'
-                'Matches that cannot fit are kept as Unscheduled with a suggested fix, never silently dropped\n'
-                'Copy last week, edit the copy, and publish one week at a time after a publish check\n'
-                'Fixed-partner doubles and scramble formats, with full partner rotation for scrambles\n'
-                'Round robin plus a single-elimination playoff seeded from the standings\n'
-                'Event-specific roles (organizer, co-admin, scorekeeper, player, spectator) enforced on the server\n'
-                'Two-tap Join flow with join codes, invitation links, QR codes and text-message links\n'
-                '"My next match" view with the time, court, partner and opponents\n'
-                'Court-by-court event-day view with quick score entry\n'
-                'Configurable standings and tie-break rules\n'
-                'Private events that open only with a join code\n'
-                'Can be installed on a phone as a web app'
-            ),
-            business_value=(
-                'The director decides exactly how much play happens each week within her courts and hours, and '
-                'sees why a request does not fit before anything is published. Players can find and join an '
-                'event from their phones and see where to play, and the director can run an entire event from '
-                'the app instead of the Django admin.'
-            ),
-            contribution=GIGO_CONTRIBUTION,
-            challenge=GIGO_CHALLENGE,
-            lessons_learned=(
-                'Clear requirements save time. Defining terms such as meeting, match and round, and writing the '
-                'acceptance tests first, made both the build and the client conversations easier.\n\n'
-                'Business rules belong outside the web pages, where they can be tested on their own and reused '
-                'later, for example by a mobile app.\n\n'
-                'A tool earns trust by explaining itself: when a request does not fit, show why and suggest a fix '
-                'instead of quietly changing it.\n\n'
-                'Measure before making promises. The client\'s "500 users" had to be defined and load-tested, '
-                'and the limits written down.'
-            ),
-        ),
-    },
-]
-
-
 # --- Profile --------------------------------------------------------------------
 # Identity fields already have these values as model defaults; the rest start blank
 # and are filled only while every one of them is still blank (see seed_portfolio).
@@ -773,7 +949,7 @@ SKILL_CATEGORIES = [
             ('AI agents', ['n8n-agent-workflow', 'langchain-agent', 'ace-handy-man-services']),
             ('LangChain', ['langchain-agent']),
             ('n8n', ['n8n-agent-workflow', 'ace-handy-man-services']),
-            ('Google AI Studio', ['ai-studio-media']),
+            ('Generative AI media', ['movie-trailer']),
             ('Machine learning', ['machine-learning']),
         ],
     },
@@ -784,11 +960,11 @@ SKILL_CATEGORIES = [
         'description': 'Web applications, APIs, and the tools used to build and ship them.',
         'skills': [
             ('Python', ['langchain-agent', 'machine-learning', 'gigo-sports', 'learning-log']),
-            ('Django', ['campus-skillswap', 'gigo-sports', 'learning-log']),
-            ('SQL', ['campus-skillswap']),
+            ('Django', ['gigo-sports', 'learning-log']),
+            ('SQL', []),
             ('HTML and CSS', ['gigo-sports', 'learning-log']),
             ('JavaScript', ['n8n-agent-workflow', 'ace-handy-man-services', 'gigo-sports']),
-            ('REST APIs', ['n8n-agent-workflow']),
+            ('REST APIs', ['n8n-agent-workflow', 'langchain-agent']),
             ('Git and GitHub', ['gigo-sports', 'learning-log']),
         ],
     },
@@ -800,7 +976,7 @@ SKILL_CATEGORIES = [
         'skills': [
             ('R', []),
             ('scikit-learn', ['machine-learning']),
-            ('Excel', []),
+            ('Excel', ['langchain-agent']),
             ('Data visualization', ['machine-learning']),
             ('Business intelligence', []),
         ],
