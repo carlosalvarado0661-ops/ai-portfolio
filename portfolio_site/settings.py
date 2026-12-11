@@ -251,6 +251,11 @@ DEMO_DAILY_LIMIT = int(os.environ.get('DEMO_DAILY_LIMIT', '60'))      # live mes
 DEMO_MAX_TURNS = int(os.environ.get('DEMO_MAX_TURNS', '12'))          # messages per conversation
 DEMO_MAX_MESSAGE_CHARS = 500
 
+# The "Ask about Carlos" chat bubble on every page: a Chatbase agent trained on this
+# site's public pages. The agent ID is public by design (it is in every page's HTML).
+# Set CHATBASE_AGENT_ID to an empty value on Render to hide the bubble.
+CHATBASE_AGENT_ID = os.environ.get('CHATBASE_AGENT_ID', 'Liqr5d_UM2wZArmCmNhzV').strip()
+
 
 # --- Security -------------------------------------------------------------------
 

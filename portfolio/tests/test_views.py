@@ -3,7 +3,7 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from portfolio.models import Experience, Profile, Project
@@ -197,3 +197,23 @@ class ProjectVideoTests(TestCase):
         response = self.client.get(reverse('portfolio:project_detail', args=['movie-trailer']))
         self.assertNotContains(response, 'youtube-nocookie.com')
 
+
+
+class ChatbaseBubbleTests(TestCase):
+    """The "Ask about Carlos" Chatbase bubble required by the assignment."""
+
+    def test_every_public_page_loads_the_bubble(self):
+        for name in ('portfolio:home', 'portfolio:about', 'portfolio:project_list', 'portfolio:contact'):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, 'https://www.chatbase.co/embed.min.js')
+                self.assertContains(response, 'script.id="Liqr5d_UM2wZArmCmNhzV"')
+
+    @override_settings(CHATBASE_AGENT_ID='')
+    def test_an_empty_agent_id_hides_the_bubble(self):
+        self.assertNotContains(self.client.get(reverse('portfolio:home')), 'chatbase')
+
+    @override_settings(CHATBASE_AGENT_ID='x";alert(1);"')
+    def test_the_agent_id_cannot_break_out_of_the_script(self):
+        response = self.client.get(reverse('portfolio:home'))
+        self.assertNotContains(response, 'x";alert(1)')

@@ -28,5 +28,6 @@
   {% block footer %}{% include "partials/_footer.html" %}{% endblock footer %}
   {% bootstrap_javascript %}
   {% block extra_scripts %}{% endblock extra_scripts %}
+  {% if chatbase_agent_id %}{% include "partials/_chatbase.html" %}{% endif %}
 </body>
 </html>

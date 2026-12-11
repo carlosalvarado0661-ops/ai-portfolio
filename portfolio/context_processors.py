@@ -1,5 +1,7 @@
 """Data every template needs: the owner's profile and the navigation links."""
 
+from django.conf import settings
+
 from .models import Profile
 
 NAV_ITEMS = [
@@ -22,4 +24,5 @@ def site(request):
         'profile': Profile.load(),
         'nav_items': [{'url_name': name, 'label': label, 'active': name == current} for name, label in NAV_ITEMS],
         'contact_active': current == 'portfolio:contact',
+        'chatbase_agent_id': settings.CHATBASE_AGENT_ID,
     }

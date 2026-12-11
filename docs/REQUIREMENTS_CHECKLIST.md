@@ -29,7 +29,7 @@ Every requirement in *Final Project Assignment: AI Portfolio Website (Django)*, 
 
 | Project | Status | Detail page |
 |---|---|---|
-| Chatbot (Chatbase), on the site, not as a project: answers visitors' questions about Carlos | ⏳ | Waiting for Carlos's Chatbase agent. The old "AI Chatbot" project page is unpublished. |
+| Chatbot (Chatbase), on the site, not as a project: answers visitors' questions about Carlos | ✅ | "Ask about Carlos" bubble on every page (`templates/partials/_chatbase.html`), a Chatbase agent trained on the live site's 13 public pages from its sitemap. Set `CHATBASE_AGENT_ID` empty on Render to hide it. The old "AI Chatbot" project page is unpublished. |
 | n8n Agent Workflow Project: the ACE Handy Man midterm | ✅ | `/projects/ace-handy-man-services/`: interactive workflow viewer and sanitized JSON download |
 | LangChain Agent Project: the job search agent built in class | ✅ | `/projects/langchain-agent/`, written from `Documents/Langchain_job_search`; code public at github.com/carlosalvarado0661-ops/langchain-job-search |
 | Movie Trailer Project: "The 20th Name" | ✅ | `/projects/movie-trailer/`: plays the YouTube trailer; written from Carlos's class deck; title card as cover, the three posters as screenshots |
@@ -125,7 +125,7 @@ Complete each draft in the admin, then tick *published* to list it under "Profes
 - `manage.py check`: no issues
 - `manage.py check --deploy` with the production settings: no issues (three checks silenced on purpose, as explained in `settings.py`)
 - `manage.py makemigrations --check`: no missing migrations
-- `manage.py test`: 125 tests pass
+- `manage.py test`: 128 tests pass
 - `collectstatic` with WhiteNoise's manifest storage: succeeds
 - Production-mode smoke test:
   - HTTP redirects to HTTPS
